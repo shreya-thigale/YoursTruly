@@ -303,6 +303,24 @@ def habits():
                     run_weeks = 1
                 longest_streak = max(longest_streak, run_weeks)
                 previous_week = week_date
+        elif selected_habit.schedule == "weekdays":
+            weekday_dates = sorted(d for d in done_dates if d.weekday() < 5)
+            run_days = 0
+            previous_day = None
+            for completed_day in weekday_dates:
+                if previous_day:
+                    gap = (completed_day - previous_day).days
+                    run_days = run_days + 1 if gap == 1 or (gap == 3 and previous_day.weekday() == 4) else 1
+                else:
+                    run_days = 1
+                longest_streak = max(longest_streak, run_days)
+                previous_day = completed_day
+            cursor = today if today.weekday() < 5 else today - timedelta(days=(today.weekday() - 4))
+            if cursor not in done_dates:
+                cursor -= timedelta(days=1 if cursor.weekday() > 0 else 3)
+            while cursor.weekday() < 5 and cursor in done_dates:
+                current_streak += 1
+                cursor -= timedelta(days=1 if cursor.weekday() > 0 else 3)
         else:
             cursor = today if today in done_dates else today - timedelta(days=1)
             while cursor in done_dates:
