@@ -11,7 +11,7 @@
   <a class="habit-chip {{ 'active' if selected_habit and habit.id == selected_habit.id else '' }}" href="{{ url_for('habits', habit=habit.id, year=year, month=month, day=selected_day.isoformat()) }}"><span class="tiny-flame">🔥</span>{{ habit.title }}</a>
   {% endfor %}
 </div>
-<div class="habit-layout">
+<div class="habit-layout habit-layout-stacked">
   <div class="habit-main">
     <section class="panel">
       <div class="panel-head"><div><span class="eyebrow">YOUR YEAR IN LITTLE WINS</span><h2>{{ year }} contribution map</h2><p class="muted tiny">Each square is one day. Pick a square below to see your check-in.</p></div><form method="get"><input type="hidden" name="habit" value="{{ selected_habit.id }}"><select class="field compact" name="year" onchange="this.form.submit()">{% for y in range(today.year-3, today.year+2) %}<option value="{{ y }}" {{ 'selected' if y==year else '' }}>{{ y }}</option>{% endfor %}</select></form></div>
@@ -50,6 +50,7 @@
             <a href="{{ url_for('habits', habit=selected_habit.id, year=year, month=month, day=cell.isoformat()) }}">{{ cell.day }}</a>
             <span class="day-state">{% if entry and entry.status=='done' %}🔥{% elif entry and entry.status=='missed' %}✿{% endif %}</span>
             <span class="state-label">{{ 'Done' if entry and entry.status=='done' else ('Missed' if entry and entry.status=='missed' else '') }}</span>
+            {% if entry and entry.status=='missed' and entry.reason %}<span class="day-reason" title="{{ entry.reason }}">{{ entry.reason|truncate(34, True) }}</span>{% endif %}
           </div>
         {% endfor %}
       </div>
