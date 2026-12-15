@@ -22,3 +22,70 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-family:Fraunces,serif;font-weight:600;letter-
 .checkin-card{background:linear-gradient(135deg,#fffaf0,#fff0f4);border:1px dashed #e8c7d2}.checkin-card h2{margin-bottom:4px}.checkin-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.checkin-actions form{margin:0}.missed-box{margin-top:12px;padding:13px;background:#fff5f2;border-radius:10px;border:1px solid #f1d3ca}.missed-box p{font-size:12px;margin:5px 0 0;line-height:1.5}.habit-create{background:#f4efff}.habit-create h2{font-size:21px}.habit-history{max-height:370px;overflow:auto}.habit-history-row{padding:10px 0;border-bottom:1px dashed var(--line);font-size:11px}.habit-history-row p{margin:4px 0 0;color:var(--muted);line-height:1.4}.habit-manage{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12px}.habit-manage form{margin:0}.habit-empty{text-align:center;padding:36px 18px}.habit-empty .flower{font-size:42px;color:var(--pink)}
 @media(max-width:850px){.habit-layout{grid-template-columns:1fr}.habit-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.habit-intro{align-items:flex-start}.habit-intro .scribble{display:none}.streak-stats{gap:6px}.streak-stat{padding:10px}.streak-stat strong{font-size:23px}.month-date{min-height:54px;padding:4px 1px}.month-date .state-label{display:none}.habit-sidebar{grid-template-columns:1fr}}
+
+
+/* Detailed, responsive monthly calendar */
+.calendar-page{width:100%;max-width:1120px;margin:0 auto}
+.calendar-page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:18px 0 25px}
+.calendar-page-intro h1{font-size:clamp(34px,4vw,49px)}
+.calendar-full{padding:clamp(14px,2.4vw,27px)}
+.detailed-calendar{grid-template-columns:repeat(7,minmax(0,1fr));}
+.detailed-day{min-width:0;min-height:clamp(112px,12vw,155px);padding:8px 7px;gap:5px;overflow:hidden}
+.detailed-day.selected-day{background:#f5edff;box-shadow:inset 0 0 0 2px var(--purple)}
+.day-topline{width:100%;display:flex;justify-content:space-between;align-items:center;gap:3px}
+.today-tag{font:700 7px 'DM Sans',sans-serif;letter-spacing:.4px;color:var(--pink)}
+.calendar-detail{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:9px 'DM Sans',sans-serif;line-height:1.35;padding:3px 4px;border-radius:4px}
+.task-detail{background:#fff0e8;color:#a65d43}
+.habit-detail{background:#f4efff;color:#66528e}
+.study-detail{background:#eaf2fb;color:#426b9b}
+.goal-detail{background:#fff4d9;color:#8d6b32}
+.reflection-detail{background:#fcecf1;color:#9b5571}
+.calendar-empty{font:italic 9px Fraunces,serif;color:#b5a8a0;margin-top:5px}
+.detailed-legend{gap:13px}
+.detailed-legend span{white-space:nowrap}
+.legend-task{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--orange);margin-right:4px}
+.selected-day-panel{margin-top:20px;scroll-margin-top:18px}
+.selected-day-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:18px}
+.selected-day-heading h2{margin:7px 0 5px}
+.selected-day-heading p{font-size:12px;margin:0}
+.day-detail-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.day-detail-card{min-width:0;padding:15px;background:#fffaf2;border:1px dashed var(--line);border-radius:12px}
+.day-detail-card h3{font:600 17px Fraunces,serif;margin-bottom:12px}
+.day-detail-card h3 span{font:11px 'DM Sans',sans-serif;color:var(--muted);margin-left:5px}
+.calendar-record{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px;overflow-wrap:anywhere}
+.calendar-record small{font-size:10px;color:var(--muted);line-height:1.4}
+.record-done{text-decoration:line-through;color:var(--green)}
+.study-total{font:30px Fraunces,serif;color:var(--blue);margin:5px 0 10px}
+.reflection-record-card{grid-column:1/-1}
+.reflection-record-card p{font-size:12px;line-height:1.65;margin:8px 0;overflow-wrap:anywhere}
+.day-detail-card .text-link{display:inline-block;margin-top:12px}
+@media(max-width:760px){
+ .calendar-page-intro{align-items:flex-start;flex-direction:column}
+ .detailed-day{min-height:105px;padding:6px 4px;gap:4px}
+ .calendar-detail{font-size:8px;padding:3px 2px}
+ .today-tag{font-size:6px}
+ .day-number{font-size:15px}
+ .day-detail-columns{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+ .calendar-full{padding:9px}
+ .calendar-heading{margin-bottom:13px}
+ .calendar-heading h2{font-size:23px}
+ .month-arrow{width:31px;height:31px}
+ .weekday{font-size:8px;padding:9px 0}
+ .detailed-day{min-height:82px;padding:5px 2px;gap:3px}
+ .detailed-day .day-number{font-size:13px}
+ .calendar-detail{font-size:7px;line-height:1.2;padding:2px 1px;border-radius:3px}
+ .today-tag{display:none}
+ .calendar-empty{font-size:7px}
+ .detailed-legend{justify-content:flex-start;gap:8px;font-size:9px}
+ .selected-day-heading{flex-direction:column}
+ .selected-day-heading h2{font-size:23px}
+ .day-detail-columns{grid-template-columns:1fr}
+ .reflection-record-card{grid-column:auto}
+}
+@media(max-width:360px){
+ .detailed-day{min-height:73px}
+ .calendar-detail{font-size:6px}
+ .calendar-legend{font-size:9px}
+}
