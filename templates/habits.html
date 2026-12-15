@@ -1,8 +1,90 @@
-{% extends "base.html" %}{% block title %}Habit garden{% endblock %}{% block content %}
-<div class="page-heading"><div><div class="eyebrow">SMALL PROMISES, KEPT</div><h1>Your habit garden 🔥</h1><p class="muted">No perfect streaks needed. Just honest check-ins.</p></div></div>
-<div class="two-col"><section class="panel"><div class="panel-head"><div><span class="eyebrow">DAILY CHECK-IN</span><h2>{{ day.strftime('%A, %B %-d') }}</h2></div><form><input class="field compact" type="date" name="day" value="{{ day.isoformat() }}" onchange="this.form.submit()"></form></div>
-{% for habit in habits %}<div class="habit-card"><div><h3>{{ habit.title }}</h3><small class="muted">{{ habit.schedule|title }} habit</small></div><div class="habit-actions">
-<form method="post" action="{{ url_for('habit_log', habit_id=habit.id) }}"><input type="hidden" name="day" value="{{ day.isoformat() }}"><input type="hidden" name="status" value="done"><button class="button small {{ 'success-button' if logs.get(habit.id) and logs[habit.id].status=='done' else 'outline' }}">🔥 Done</button></form>
-<details><summary class="subtle-button">Mark missed</summary><form method="post" action="{{ url_for('habit_log', habit_id=habit.id) }}" class="reason-form"><input type="hidden" name="day" value="{{ day.isoformat() }}"><input type="hidden" name="status" value="missed"><textarea class="field" name="reason" required placeholder="What got in the way?"></textarea><button class="button small">Save honestly</button></form></details>
-</div>{% if logs.get(habit.id) %}<small class="muted">Saved: {{ logs[habit.id].status }}{% if logs[habit.id].reason %} · {{ logs[habit.id].reason }}{% endif %}</small>{% endif %}</div>{% else %}<div class="empty-note">Your habit garden is waiting for its first seed.</div>{% endfor %}</section>
-<section class="panel form-panel"><span class="eyebrow">PLANT A HABIT</span><h2>What would you like to show up for?</h2><form method="post" class="stack-form"><label>Habit name<input class="field" name="title" required placeholder="e.g. Practice DSA"></label><label>How often?<select class="field" name="schedule"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">A few times a week</option></select></label><button class="button full">＋ Add habit</button></form><hr><span class="eyebrow">RECENT CHECK-INS</span>{% for log in history %}<div class="history-row"><span>{{ log.day.strftime('%b %-d, %Y') }}</span><b class="{{ 'green-text' if log.status=='done' else 'pink-text' }}">{{ '🔥' if log.status=='done' else '○' }} {{ log.status }}</b></div>{% else %}<p class="muted tiny">Your check-in history will appear here.</p>{% endfor %}</section></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Habit garden{% endblock %}
+{% block content %}
+<div class="habit-intro">
+  <div><div class="eyebrow">LITTLE PROMISES, KEPT</div><h1>Your habit garden <span style="color:var(--pink)">✿</span></h1><p class="muted">A little progress, honestly recorded, adds up.</p></div>
+  <div class="scribble">stay<br>curious ♡</div>
+</div>
+{% if habits %}
+<div class="habit-switcher">
+  {% for habit in habits %}
+  <a class="habit-chip {{ 'active' if selected_habit and habit.id == selected_habit.id else '' }}" href="{{ url_for('habits', habit=habit.id, year=year, month=month, day=selected_day.isoformat()) }}"><span class="tiny-flame">🔥</span>{{ habit.title }}</a>
+  {% endfor %}
+</div>
+<div class="habit-layout">
+  <div class="habit-main">
+    <section class="panel">
+      <div class="panel-head"><div><span class="eyebrow">YOUR YEAR IN LITTLE WINS</span><h2>{{ year }} contribution map</h2><p class="muted tiny">Each square is one day. Pick a square below to see your check-in.</p></div><form method="get"><input type="hidden" name="habit" value="{{ selected_habit.id }}"><select class="field compact" name="year" onchange="this.form.submit()">{% for y in range(today.year-3, today.year+2) %}<option value="{{ y }}" {{ 'selected' if y==year else '' }}>{{ y }}</option>{% endfor %}</select></form></div>
+      <div class="streak-stats">
+        <div class="streak-stat"><strong>🔥 {{ current_streak }}</strong><span>Current streak</span></div>
+        <div class="streak-stat"><strong>{{ longest_streak }}</strong><span>Longest streak</span></div>
+        <div class="streak-stat"><strong>{{ total_done }}</strong><span>Days completed</span></div>
+      </div>
+      <div class="heatmap-wrap">
+        <div class="heat-months">{% for m in ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}<span>{{ m }}</span>{% endfor %}</div>
+        <div class="heatmap" aria-label="Yearly habit activity map">
+          {% for week in heatmap_weeks %}{% for cell in week %}
+            {% set entry = log_by_date.get(cell) %}
+            <a class="heat-cell {{ 'empty' if cell.year != year else '' }} {{ 'done' if entry and entry.status=='done' else ('missed' if entry and entry.status=='missed' else '') }} {{ 'future' if cell > today else '' }} {{ 'today' if cell==today else '' }}"
+               href="{{ url_for('habits', habit=selected_habit.id, year=year, month=cell.month, day=cell.isoformat()) }}"
+               title="{{ cell.strftime('%b %-d, %Y') }} · {{ entry.status if entry else ('not yet logged' if cell <= today else 'upcoming') }}"></a>
+          {% endfor %}{% endfor %}
+        </div>
+      </div>
+      <div class="heat-legend"><span>Less</span><i class="heat-cell"></i><i class="heat-cell done"></i><i class="heat-cell missed"></i><span>Done / missed</span></div>
+    </section>
+    <section class="panel">
+      <div class="month-head"><div><span class="eyebrow">ZOOM INTO THE DETAILS</span><h2>{{ ['','January','February','March','April','May','June','July','August','September','October','November','December'][month] }} {{ year }}</h2></div>
+        <div class="month-nav">
+          {% set prev_month = 12 if month==1 else month-1 %}{% set prev_year = year-1 if month==1 else year %}
+          {% set next_month = 1 if month==12 else month+1 %}{% set next_year = year+1 if month==12 else year %}
+          <a href="{{ url_for('habits', habit=selected_habit.id, year=prev_year, month=prev_month, day=selected_day.isoformat()) }}">‹</a>
+          <a href="{{ url_for('habits', habit=selected_habit.id, year=next_year, month=next_month, day=selected_day.isoformat()) }}">›</a>
+        </div>
+      </div>
+      <div class="month-grid">
+        {% for weekday in ['SUN','MON','TUE','WED','THU','FRI','SAT'] %}<div class="month-weekday">{{ weekday }}</div>{% endfor %}
+        {% for cell in month_cells %}
+          {% set entry = log_by_date.get(cell) %}
+          <div class="month-date {{ 'outside' if cell.month != month else '' }} {{ 'selected' if cell==selected_day else '' }} {{ 'today' if cell==today else '' }}">
+            <a href="{{ url_for('habits', habit=selected_habit.id, year=year, month=month, day=cell.isoformat()) }}">{{ cell.day }}</a>
+            <span class="day-state">{% if entry and entry.status=='done' %}🔥{% elif entry and entry.status=='missed' %}✿{% endif %}</span>
+            <span class="state-label">{{ 'Done' if entry and entry.status=='done' else ('Missed' if entry and entry.status=='missed' else '') }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="heat-legend"><span>🔥 completed</span><span>✿ missed (reason saved)</span><span>Blank · not logged</span></div>
+    </section>
+    <section class="panel checkin-card">
+      <span class="eyebrow">YOUR DAILY CHECK-IN</span><h2>{{ selected_day.strftime('%A, %B %-d') }}</h2>
+      {% if selected_day > today %}<p class="muted">This day hasn't arrived yet. Your future self will check in here.</p>
+      {% else %}
+        {% if selected_log %}<p class="muted tiny">You marked this habit <strong>{{ selected_log.status }}</strong>.</p>
+          {% if selected_log.reason %}<div class="missed-box"><b>What got in the way?</b><p>{{ selected_log.reason }}</p></div>{% endif %}
+        {% else %}<p class="muted">No check-in recorded yet. Choose honestly; there is no automatic tick.</p>{% endif %}
+        <div class="checkin-actions">
+          <form method="post" action="{{ url_for('habit_log', habit_id=selected_habit.id) }}" onsubmit="return confirm('Record this day as completed? Please keep it honest.');"><input type="hidden" name="day" value="{{ selected_day.isoformat() }}"><input type="hidden" name="status" value="done"><button class="button small {{ 'success-button' if selected_log and selected_log.status=='done' else '' }}">🔥 I did it</button></form>
+          <details><summary class="button small outline">I missed it</summary>
+            <form method="post" action="{{ url_for('habit_log', habit_id=selected_habit.id) }}" class="stack-form" style="margin-top:10px" onsubmit="return confirm('Save this day as missed with your reason?');"><input type="hidden" name="day" value="{{ selected_day.isoformat() }}"><input type="hidden" name="status" value="missed"><label>What got in the way?<textarea class="field" name="reason" rows="3" required placeholder="Be kind, but be honest with yourself."></textarea></label><button class="button small">Save my reflection</button></form>
+          </details>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+  <aside class="habit-sidebar">
+    <section class="panel habit-create"><span class="eyebrow">PLANT A NEW HABIT</span><h2>What do you want to show up for?</h2>
+      <form method="post" class="stack-form"><label>Habit name<input class="field" name="title" maxlength="120" required placeholder="e.g. DSA practice"></label><label>Schedule<select class="field" name="schedule"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Weekly</option></select></label><button class="button full">＋ Add habit</button></form>
+    </section>
+    <section class="panel"><span class="eyebrow">YOUR HABITS</span><h2>Little promises</h2>
+      {% for habit in habits %}<div class="habit-manage"><span>{{ habit.title }}</span><form method="post" action="{{ url_for('habit_archive', habit_id=habit.id) }}" onsubmit="return confirm('Archive this habit? Your past check-ins will stay saved.');"><button class="subtle-button" type="submit">Archive</button></form></div>{% endfor %}
+    </section>
+    <section class="panel"><span class="eyebrow">RECENT NOTES</span><h2>Honest check-ins</h2><div class="habit-history">
+      {% for log in history %}<div class="habit-history-row"><b>{{ log.day.strftime('%b %-d') }} · {{ '🔥 Done' if log.status=='done' else '✿ Missed' }}</b>{% if log.reason %}<p>{{ log.reason }}</p>{% endif %}</div>
+      {% else %}<p class="muted tiny">Your check-in history will live here.</p>{% endfor %}
+    </div></section>
+  </aside>
+</div>
+{% else %}
+<div class="panel habit-empty"><div class="flower">✿</div><h2>Your habit garden is waiting.</h2><p class="muted">Plant one small promise to get started. Your yearly map will grow as you check in.</p><form method="post" class="stack-form" style="max-width:380px;margin:20px auto 0"><label>Habit name<input class="field" name="title" required placeholder="e.g. Practice DSA"></label><button class="button full">＋ Plant my first habit</button></form></div>
+{% endif %}
+{% endblock %}
