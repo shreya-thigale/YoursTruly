@@ -494,6 +494,8 @@ def calendar():
     prev_month = date(year - (month == 1), 12 if month == 1 else month - 1, 1)
     start = first - timedelta(days=(first.weekday() + 1) % 7)
     cells = [start + timedelta(days=i) for i in range(42)]
+    if selected_day not in cells:
+        selected_day = first
     end = next_month - timedelta(days=1)
 
     day_details = {d: {"tasks": [], "habits": [], "sessions": [], "study_seconds": 0, "goals": [], "reflection": None}
