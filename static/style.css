@@ -89,3 +89,34 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-family:Fraunces,serif;font-weight:600;letter-
  .calendar-detail{font-size:6px}
  .calendar-legend{font-size:9px}
 }
+
+
+/* Habit garden: keep every section in normal document flow (no floating overlap). */
+.habit-layout.habit-layout-stacked{display:flex;flex-direction:column;gap:18px;width:100%;min-width:0}
+.habit-layout-stacked .habit-main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;width:100%;min-width:0}
+.habit-layout-stacked .habit-sidebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;min-width:0;align-items:start}
+.habit-layout-stacked .habit-sidebar>.panel{min-width:0;height:100%;margin:0}
+.habit-layout-stacked .habit-create{background:#f4efff}
+.habit-layout-stacked .habit-sidebar h2{font-size:clamp(17px,1.6vw,21px)}
+.habit-layout-stacked .stack-form{min-width:0}
+.habit-layout-stacked .field{max-width:100%;min-width:0}
+.month-date{min-width:0;overflow:hidden;align-items:flex-start;padding:7px 8px}
+.month-date>a{align-self:flex-start}
+.month-date .day-state,.month-date .state-label{align-self:flex-start}
+.month-date .day-reason{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:9px 'DM Sans',sans-serif;color:#a65d72;background:#fff0f4;border-radius:4px;padding:2px 4px}
+@media(max-width:900px){
+ .habit-layout-stacked .habit-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .habit-intro{flex-direction:column}
+ .habit-layout-stacked .habit-sidebar{grid-template-columns:1fr}
+ .month-date{min-height:67px;padding:5px 3px;align-items:center}
+ .month-date>a,.month-date .day-state,.month-date .state-label{align-self:center}
+ .month-date .day-reason{display:none}
+ .month-date .state-label{font-size:7px}
+}
+@media(max-width:380px){
+ .month-weekday{font-size:8px}
+ .month-date{min-height:55px}
+ .month-date a{width:22px;height:22px;font-size:12px}
+}
