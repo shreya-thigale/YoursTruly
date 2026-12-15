@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}A little space to become{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span>✷</span> YOUR DAYS, YOUR WAY</div>
+    <h1>A little space<br>to become <em>you.</em></h1>
+    <p class="lead">Big dreams, tiny steps, and all the in-between days. YoursTruly is your cozy corner to plan, focus, and keep promises to yourself.</p>
+    <div class="hero-actions"><a class="button" href="{{ url_for('register') }}">Make it yours <span>↗</span></a><a class="text-link" href="{{ url_for('login') }}">I already have an account</a></div>
+    <div class="hero-note"><span>✦</span> A softer way to stay consistent.</div>
+  </div>
+  <div class="hero-art">
+    <div class="sunburst">✳</div><div class="sticker sticker-cat">♡<br><span>take it<br>one day at a time</span></div>
+    <div class="art-card"><div class="art-top">YOUR YEAR, IN LITTLE WINS</div><div class="big-year">2027</div><div class="mini-grid">{% for i in range(56) %}<i class="sq sq-{{ (i*7)%5 }}"></i>{% endfor %}</div><div class="art-bottom">make room for what matters ✿</div></div>
+    <div class="sticker sticker-flower">✿</div><div class="tape"></div>
+  </div>
+</section>
+<section class="feature-strip">
+  <div><span>01 / PLAN</span><h3>Dream it out loud</h3><p>Yearly goals, tiny daily steps.</p></div>
+  <div><span>02 / SHOW UP</span><h3>Keep your little promises</h3><p>Habits, streaks, and focus time.</p></div>
+  <div><span>03 / LOOK BACK</span><h3>See how far you've come</h3><p>Calendars, reflections, and pixels.</p></div>
+</section>
+<section class="quote-band"><span>✷</span> You don't have to do it all. Just begin. <span>✷</span></section>
+{% endblock %}

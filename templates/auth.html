@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ 'Create your space' if mode == 'register' else 'Welcome back' }}{% endblock %}
+{% block content %}
+<div class="auth-layout">
+ <div class="auth-art"><div class="auth-flower">✿</div><p>“Little by little,<br>a little becomes a lot.”</p><span>YOUR PERSONAL CORNER OF THE WORLD</span></div>
+ <div class="auth-card">
+  <div class="eyebrow">✦ YOURSTRULY</div><h1>{{ 'Let’s make this yours.' if mode == 'register' else 'Your space missed you.' }}</h1>
+  <p class="muted">{{ 'A fresh page, just for you.' if mode == 'register' else 'Pick up right where you left off.' }}</p>
+  <form method="post" class="stack-form">{{ form.hidden_tag() }}
+   {% if mode == 'register' %}<label>{{ form.name.label }}{{ form.name(class_='field', placeholder='What should we call you?') }}{% for e in form.name.errors %}<small class="error">{{ e }}</small>{% endfor %}</label>{% endif %}
+   <label>{{ form.email.label }}{{ form.email(class_='field', placeholder='you@example.com') }}{% for e in form.email.errors %}<small class="error">{{ e }}</small>{% endfor %}</label>
+   <label>{{ form.password.label }}{{ form.password(class_='field', placeholder='At least 8 characters') }}{% for e in form.password.errors %}<small class="error">{{ e }}</small>{% endfor %}</label>
+   {% if mode == 'register' %}<label>{{ form.confirm.label }}{{ form.confirm(class_='field', placeholder='Type it again') }}{% for e in form.confirm.errors %}<small class="error">{{ e }}</small>{% endfor %}</label>{% endif %}
+   {{ form.submit(class_='button full') }}
+  </form>
+  <p class="auth-switch">{% if mode == 'register' %}Already have a space? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New around here? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+  <p class="tiny muted">Your notes and progress are private to your account.</p>
+ </div>
+</div>
+{% endblock %}
