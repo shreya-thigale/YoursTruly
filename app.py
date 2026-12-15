@@ -247,21 +247,61 @@ def goal_delete(goal_id):
 def habits():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
-        if title:
-            db.session.add(Habit(user_id=current_user.id, title=title,
-                                 schedule=request.form.get("schedule", "daily")))
+        schedule = request.form.get("schedule", "daily")
+        if title and schedule in {"daily", "weekdays", "weekly"}:
+            db.session.add(Habit(user_id=current_user.id, title=title, schedule=schedule))
             db.session.commit()
             flash("Habit added. Small steps count.", "success")
+        else:
+            flash("Please enter a habit name and a valid schedule.", "error")
         return redirect(url_for("habits"))
-    selected_day = request.args.get("day")
+
+    today = date.today()
     try:
-        day = date.fromisoformat(selected_day) if selected_day else date.today()
-    except ValueError:
-        day = date.today()
-    habits_list = Habit.query.filter_by(user_id=current_user.id, active=True).all()
-    logs = {l.habit_id: l for l in HabitLog.query.filter_by(user_id=current_user.id, day=day).all()}
-    history = HabitLog.query.filter_by(user_id=current_user.id).order_by(HabitLog.day.desc()).limit(100).all()
-    return render_template("habits.html", habits=habits_list, logs=logs, day=day, history=history)
+        year = max(2000, min(2100, int(request.args.get("year", today.year))))
+        month = max(1, min(12, int(request.args.get("month", today.month))))
+        selected_day = date.fromisoformat(request.args.get("day", today.isoformat()))
+    except (ValueError, TypeError):
+        year, month, selected_day = today.year, today.month, today
+    habits_list = Habit.query.filter_by(user_id=current_user.id, active=True).order_by(Habit.created_at.asc()).all()
+    try:
+        selected_id = int(request.args.get("habit", habits_list[0].id if habits_list else 0))
+    except (ValueError, TypeError):
+        selected_id = habits_list[0].id if habits_list else 0
+    selected_habit = next((h for h in habits_list if h.id == selected_id), habits_list[0] if habits_list else None)
+    selected_log = None
+    heatmap_weeks, month_cells, log_by_date = [], [], {}
+    current_streak = longest_streak = total_done = 0
+    if selected_habit:
+        all_logs = HabitLog.query.filter_by(user_id=current_user.id, habit_id=selected_habit.id).order_by(HabitLog.day.asc()).all()
+        log_by_date = {entry.day: entry for entry in all_logs}
+        done_dates = {entry.day for entry in all_logs if entry.status == "done"}
+        total_done = len(done_dates)
+        run = 0
+        previous = None
+        for completed_day in sorted(done_dates):
+            run = run + 1 if previous and completed_day == previous + timedelta(days=1) else 1
+            longest_streak = max(longest_streak, run)
+            previous = completed_day
+        cursor = today if today in done_dates else today - timedelta(days=1)
+        while cursor in done_dates:
+            current_streak += 1
+            cursor -= timedelta(days=1)
+        first_day, last_day = date(year, 1, 1), date(year, 12, 31)
+        cursor = first_day - timedelta(days=first_day.weekday())
+        heat_end = last_day + timedelta(days=6-last_day.weekday())
+        while cursor <= heat_end:
+            heatmap_weeks.append([cursor + timedelta(days=i) for i in range(7)])
+            cursor += timedelta(days=7)
+        month_first = date(year, month, 1)
+        month_start = month_first - timedelta(days=(month_first.weekday()+1) % 7)
+        month_cells = [month_start + timedelta(days=i) for i in range(42)]
+        selected_log = log_by_date.get(selected_day)
+    history = HabitLog.query.filter_by(user_id=current_user.id).order_by(HabitLog.day.desc(), HabitLog.updated_at.desc()).limit(30).all()
+    return render_template("habits.html", habits=habits_list, selected_habit=selected_habit,
+        selected_day=selected_day, selected_log=selected_log, year=year, month=month, today=today,
+        heatmap_weeks=heatmap_weeks, month_cells=month_cells, log_by_date=log_by_date,
+        current_streak=current_streak, longest_streak=longest_streak, total_done=total_done, history=history)
 
 @app.post("/habits/<int:habit_id>/log")
 @login_required
