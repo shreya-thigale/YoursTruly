@@ -541,7 +541,7 @@ with app.app_context():
     existing_columns = {column["name"] for column in inspect(db.engine).get_columns("study_session")}
     with db.engine.begin() as connection:
         if "mode" not in existing_columns:
-            connection.execute(text("ALTER TABLE study_session ADD COLUMN mode VARCHAR(20) NOT NULL DEFAULT "stopwatch""))
+            connection.execute(text("ALTER TABLE study_session ADD COLUMN mode VARCHAR(20) NOT NULL DEFAULT 'stopwatch'"))
         if "duration_seconds" not in existing_columns:
             connection.execute(text("ALTER TABLE study_session ADD COLUMN duration_seconds INTEGER"))
 
