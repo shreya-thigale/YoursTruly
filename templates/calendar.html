@@ -1,5 +1,112 @@
-{% extends "base.html" %}{% block title %}Calendar{% endblock %}{% block content %}
-<div class="page-heading"><div><div class="eyebrow">A WHOLE YEAR OF LITTLE MOMENTS</div><h1>Your calendar <span class="wave">✿</span></h1><p class="muted">A soft place to see how your days are adding up.</p></div></div>
-<div class="calendar-shell"><div class="calendar-heading"><a class="month-arrow" href="{{ url_for('calendar', year=prev_month.year, month=prev_month.month) }}">←</a><div><span class="eyebrow">YOUR MONTH</span><h2>{{ first.strftime('%B %Y') }}</h2></div><a class="month-arrow" href="{{ url_for('calendar', year=next_month.year, month=next_month.month) }}">→</a></div>
-<div class="calendar-grid">{% for w in ['SUN','MON','TUE','WED','THU','FRI','SAT'] %}<div class="weekday">{{ w }}</div>{% endfor %}{% for d in cells %}<a class="calendar-day {{ 'outside' if d.month != month else '' }} {{ 'today' if d == today else '' }}" href="{{ url_for('tasks', day=d.isoformat()) }}"><span class="day-number">{{ d.day }}</span>{% if tasks_by_day.get(d) %}<span class="day-dots">{% for t in tasks_by_day[d][:3] %}<i class="{{ 'dot-done' if t.done else 'dot-task' }}"></i>{% endfor %}</span>{% endif %}{% if d in done_days %}<span class="day-fire">🔥</span>{% endif %}{% if study_by_day.get(d) %}<small>{{ (study_by_day[d]//3600)|int }}h focus</small>{% endif %}</a>{% endfor %}</div>
-<div class="calendar-legend"><span><i class="dot-task"></i> Task</span><span><i class="dot-done"></i> Completed</span><span>🔥 Habit done</span><span>Click a date to open its tasks</span></div></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<section class="calendar-page">
+  <div class="calendar-page-intro">
+    <div>
+      <div class="eyebrow">A LITTLE RECORD OF YOUR DAYS</div>
+      <h1>Your year, day by day <span class="wave">✿</span></h1>
+      <p class="muted">A glance at the little things that make up your life.</p>
+    </div>
+    <a class="button small outline" href="{{ url_for('tasks', day=selected_day.isoformat()) }}">＋ Add a task</a>
+  </div>
+
+  <section class="calendar-shell calendar-full">
+    <div class="calendar-heading">
+      <a class="month-arrow" aria-label="Previous month" href="{{ url_for('calendar', year=prev_month.year, month=prev_month.month, day=selected_day.isoformat()) }}">←</a>
+      <div><span class="eyebrow">YOUR MONTH</span><h2>{{ first.strftime('%B %Y') }}</h2></div>
+      <a class="month-arrow" aria-label="Next month" href="{{ url_for('calendar', year=next_month.year, month=next_month.month, day=selected_day.isoformat()) }}">→</a>
+    </div>
+
+    <div class="calendar-grid detailed-calendar">
+      {% for w in ['SUN','MON','TUE','WED','THU','FRI','SAT'] %}<div class="weekday">{{ w }}</div>{% endfor %}
+      {% for d in cells %}
+        {% set info = day_details[d] %}
+        {% set task_count = info.tasks|length %}
+        {% set done_count = info.tasks|selectattr('done')|list|length %}
+        <a class="calendar-day detailed-day {{ 'outside' if d.month != month else '' }} {{ 'today' if d == today else '' }} {{ 'selected-day' if d == selected_day else '' }}"
+           href="{{ url_for('calendar', year=year, month=month, day=d.isoformat()) }}"
+           aria-label="{{ d.strftime('%A, %B %d') }}: {{ task_count }} tasks, {{ info.habits|length }} habit check-ins, {{ (info.study_seconds // 3600)|int }} study hours">
+          <span class="day-topline"><span class="day-number">{{ d.day }}</span>{% if d == today %}<span class="today-tag">TODAY</span>{% endif %}</span>
+          {% if task_count %}
+            <span class="calendar-detail task-detail"><b>✓ {{ done_count }}/{{ task_count }}</b> tasks</span>
+          {% endif %}
+          {% for log in info.habits[:2] %}
+            <span class="calendar-detail habit-detail">{{ '🔥' if log.status == 'done' else '🌸' }} {{ log.habit_title|truncate(15, True) }}</span>
+          {% endfor %}
+          {% if info.study_seconds %}
+            <span class="calendar-detail study-detail">◷ {{ (info.study_seconds // 3600)|int }}h {{ ((info.study_seconds % 3600)//60)|int }}m</span>
+          {% endif %}
+          {% if info.goals %}
+            <span class="calendar-detail goal-detail">✦ {{ info.goals|length }} goal{{ 's' if info.goals|length != 1 else '' }}</span>
+          {% endif %}
+          {% if info.reflection and (info.reflection.went_well or info.reflection.improve) %}
+            <span class="calendar-detail reflection-detail">✎ reflection</span>
+          {% endif %}
+          {% if not task_count and not info.habits and not info.study_seconds and not info.goals and not info.reflection %}
+            <span class="calendar-empty">A fresh page</span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+    <div class="calendar-legend detailed-legend">
+      <span><i class="legend-task"></i> Tasks</span><span>🔥 Habit done</span><span>🌸 Missed habit</span><span>◷ Study time</span><span>✦ Goal deadline</span><span>✎ Reflection</span>
+    </div>
+  </section>
+
+  <section class="panel selected-day-panel" id="day-details">
+    <div class="selected-day-heading">
+      <div><div class="eyebrow">YOUR DAILY PAGE</div><h2>{{ selected_day.strftime('%A, %B %-d, %Y') }}</h2><p class="muted">Everything you recorded for this day, all in one place.</p></div>
+      <a class="button small" href="{{ url_for('tasks', day=selected_day.isoformat()) }}">＋ Tasks for this day</a>
+    </div>
+    <div class="day-detail-columns">
+      <div class="day-detail-card">
+        <h3>☑ Tasks <span>{{ info_count if false else selected_details.tasks|length }}</span></h3>
+        {% if selected_details.tasks %}
+          {% for task in selected_details.tasks %}
+            <div class="calendar-record"><span class="{{ 'record-done' if task.done else '' }}">{{ '✓' if task.done else '○' }} {{ task.title }}</span><small>{{ 'Completed' if task.done else ('Reason: ' ~ task.reason if task.reason else 'Not completed') }}</small></div>
+          {% endfor %}
+        {% else %}<p class="muted tiny">No tasks recorded.</p>{% endif %}
+        <a class="text-link" href="{{ url_for('tasks', day=selected_day.isoformat()) }}">Open daily tasks ↗</a>
+      </div>
+      <div class="day-detail-card">
+        <h3>🔥 Habits <span>{{ selected_details.habits|length }}</span></h3>
+        {% if selected_details.habits %}
+          {% for log in selected_details.habits %}
+            <div class="calendar-record"><span>{{ '🔥' if log.status == 'done' else '🌸' }} {{ log.habit_title }}</span><small>{{ 'Done' if log.status == 'done' else 'Missed' }}{% if log.reason %} · {{ log.reason }}{% endif %}</small></div>
+          {% endfor %}
+        {% else %}<p class="muted tiny">No habit check-ins recorded.</p>{% endif %}
+        <a class="text-link" href="{{ url_for('habits', day=selected_day.isoformat()) }}">Open habit garden ↗</a>
+      </div>
+      <div class="day-detail-card">
+        <h3>◷ Study time</h3>
+        <div class="study-total">{{ (selected_details.study_seconds // 3600)|int }}h {{ ((selected_details.study_seconds % 3600)//60)|int }}m</div>
+        {% if selected_details.sessions %}
+          {% for session in selected_details.sessions %}
+            <div class="calendar-record"><span>{{ session.subject }}</span><small>{{ session.status|title }}</small></div>
+          {% endfor %}
+        {% else %}<p class="muted tiny">No study sessions recorded.</p>{% endif %}
+        <a class="text-link" href="{{ url_for('study') }}">Open study timer ↗</a>
+      </div>
+      <div class="day-detail-card">
+        <h3>✦ Goal deadlines <span>{{ selected_details.goals|length }}</span></h3>
+        {% if selected_details.goals %}
+          {% for goal in selected_details.goals %}
+            <div class="calendar-record"><span>{{ goal.title }}</span><small>{{ goal.period|title }} · {{ goal.status|title }}</small></div>
+          {% endfor %}
+        {% else %}<p class="muted tiny">No goals due on this day.</p>{% endif %}
+        <a class="text-link" href="{{ url_for('goals') }}">Open goals ↗</a>
+      </div>
+      <div class="day-detail-card reflection-record-card">
+        <h3>✎ Daily reflection</h3>
+        {% if selected_details.reflection %}
+          <p><b>What went well</b><br>{{ selected_details.reflection.went_well or 'Not recorded' }}</p>
+          <p><b>What to improve</b><br>{{ selected_details.reflection.improve or 'Not recorded' }}</p>
+          {% if selected_details.reflection.mood %}<small>Mood: {{ selected_details.reflection.mood }}</small>{% endif %}
+        {% else %}<p class="muted tiny">No reflection saved for this day.</p>{% endif %}
+        <a class="text-link" href="{{ url_for('reflections', day=selected_day.isoformat()) }}">Write or edit reflection ↗</a>
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}
