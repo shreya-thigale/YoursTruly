@@ -1,4 +1,77 @@
-{% extends "base.html" %}{% block title %}Focus room{% endblock %}{% block content %}
-<div class="page-heading"><div><div class="eyebrow">A LITTLE FOCUS GOES A LONG WAY</div><h1>Your focus room ☼</h1><p class="muted">Give one thing your full attention.</p></div></div>
-<div class="two-col"><section class="panel timer-large"><span class="eyebrow">FOCUS TIMER</span>{% if running %}<h2>{{ running.subject }}</h2><div class="timer-face" data-timer data-seconds="{{ running.seconds }}" data-started="{{ running.started_at.timestamp() }}">00:00:00</div><p class="muted">Your timer is running. Stay with it.</p><div class="timer-buttons"><form method="post" action="{{ url_for('study_pause', session_id=running.id) }}"><button class="button outline">Pause</button></form><form method="post" action="{{ url_for('study_finish', session_id=running.id) }}"><button class="button">Finish session</button></form></div>{% else %}<div class="timer-face">00:00:00</div><form method="post" class="stack-form"><label>What are you focusing on?<input class="field" name="subject" required placeholder="DSA, Java, reading..."></label><button class="button full">▶ Start focusing</button></form>{% endif %}</section>
-<section class="panel"><span class="eyebrow">YOUR RECENT SESSIONS</span><h2>Time well spent</h2>{% for s in sessions %}<div class="history-row"><div><b>{{ s.subject }}</b><small class="muted">{{ s.started_at.strftime('%b %-d · %I:%M %p') }}</small></div><span>{{ (s.seconds//3600)|int }}h {{ ((s.seconds%3600)//60)|int }}m{% if s.status=='running' %} · live{% endif %}</span>{% if s.status=='paused' %}<form method="post" action="{{ url_for('study_resume', session_id=s.id) }}"><button class="subtle-button">Resume</button></form>{% endif %}</div>{% else %}<div class="empty-note">Your first focus session is waiting.</div>{% endfor %}</section></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Focus room{% endblock %}
+{% block content %}
+<div class="focus-heading">
+  <div class="eyebrow">A LITTLE FOCUS GOES A LONG WAY</div>
+  <h1>Your focus room <span>✳</span></h1>
+  <p class="muted">One little promise to yourself at a time.</p>
+</div>
+<section class="focus-layout">
+  <div class="panel focus-card">
+    {% if running %}
+      <div class="focus-status"><i></i> {{ 'Countdown' if running.mode == 'countdown' else 'Stopwatch' }} · In progress</div>
+      <div class="timer-face focus-clock" data-focus-timer data-mode="{{ running.mode }}" data-seconds="{{ running.seconds }}" data-duration="{{ running.duration_seconds or 0 }}" data-started="{{ running.started_at.replace(tzinfo=utc).timestamp() }}">00:00</div>
+      <div class="companion-stage"><div class="companion-orbit"><div class="companion-emoji" data-companion-preview><img src="{{ url_for('static', filename='avatars/bunny.webp') }}" alt="White bunny study companion"></div></div></div>
+      <p class="companion-caption">Your little study buddy is cheering you on.</p>
+      <h2 class="active-subject">{{ running.subject }}</h2>
+      <div class="timer-buttons focus-controls">
+        <form method="post" action="{{ url_for('study_pause', session_id=running.id) }}"><button class="button outline" type="submit">Ⅱ Pause</button></form>
+        <form method="post" action="{{ url_for('study_finish', session_id=running.id) }}" data-finish-form><button class="button" type="submit">Finish session</button></form>
+      </div>
+    {% else %}
+      <div class="focus-status"><i></i> Ready when you are</div>
+      <div class="timer-face focus-clock" data-idle-clock>00:00</div>
+      <div class="companion-stage"><div class="companion-orbit"><div class="companion-emoji" data-companion-preview><img src="{{ url_for('static', filename='avatars/bunny.webp') }}" alt="White bunny study companion"></div></div></div>
+      <p class="companion-caption">Choose your companion and let's begin.</p>
+      <form method="post" class="focus-form" id="focus-start-form">
+        <label class="focus-label">What are you focusing on?
+          <input class="field" name="subject" maxlength="100" required placeholder="Java, DSA, reading...">
+        </label>
+        <div class="focus-label">Choose your timer
+          <div class="mode-switch" role="group" aria-label="Timer mode">
+            <label><input type="radio" name="mode" value="stopwatch" checked><span>Stopwatch</span></label>
+            <label><input type="radio" name="mode" value="countdown"><span>Countdown</span></label>
+          </div>
+        </div>
+        <div class="countdown-fields" data-countdown-fields hidden>
+          <label class="focus-label">Hours<input class="field" type="number" name="duration_hours" min="0" max="23" value="0" inputmode="numeric"></label>
+          <label class="focus-label">Minutes<input class="field" type="number" name="duration_minutes" min="0" max="1440" value="25" inputmode="numeric"></label>
+        </div>
+        <button class="button full focus-start" type="submit">▶ Start focusing</button>
+      </form>
+    {% endif %}
+  </div>
+  <aside class="focus-side">
+    <section class="panel companion-picker">
+      <div class="eyebrow">YOUR LITTLE STUDY BUDDY</div>
+      <h2>Pick a companion</h2>
+      <p class="muted tiny">A tiny friend to keep you company while you focus.</p>
+      <div class="avatar-options" role="group" aria-label="Choose a companion">
+        <button type="button" class="avatar-choice" data-avatar="buttercup" data-avatar-src="{{ url_for('static', filename='avatars/buttercup.webp') }}" aria-label="Buttercup companion"><img src="{{ url_for('static', filename='avatars/buttercup.webp') }}" alt="Buttercup studying"></button>
+        <button type="button" class="avatar-choice is-selected" data-avatar="bunny" data-avatar-src="{{ url_for('static', filename='avatars/bunny.webp') }}" aria-label="White bunny companion"><img src="{{ url_for('static', filename='avatars/bunny.webp') }}" alt="White bunny at a desk"></button>
+        <button type="button" class="avatar-choice" data-avatar="black-cat" data-avatar-src="{{ url_for('static', filename='avatars/black-cat.webp') }}" aria-label="Black cat companion"><img src="{{ url_for('static', filename='avatars/black-cat.webp') }}" alt="Black cat studying"></button>
+        <label class="avatar-upload">＋<span>Upload yours</span><input type="file" accept="image/*" data-avatar-upload></label>
+      </div>
+      <p class="upload-note" data-upload-note>Choose an image from your device.</p>
+    </section>
+    <section class="panel focus-history">
+      <div class="eyebrow">YOUR RECENT SESSIONS</div>
+      <h2>Time well spent</h2>
+      {% for s in sessions %}
+        {% set elapsed_now = (now - s.started_at).total_seconds()|int if s.status == 'running' else 0 %}
+        {% set shown_seconds = s.seconds + elapsed_now %}
+        {% if s.mode == 'countdown' and s.duration_seconds %}{% set shown_seconds = [shown_seconds, s.duration_seconds]|min %}{% endif %}
+        <div class="history-row focus-history-row">
+          <div class="history-session-name"><b>{{ s.subject }}</b><small class="muted">{{ s.started_at.strftime('%b %-d · %I:%M %p') }} · {{ 'Countdown' if s.mode == 'countdown' else 'Stopwatch' }}</small></div>
+          <span class="history-duration">{{ (shown_seconds//3600)|int }}h {{ ((shown_seconds%3600)//60)|int }}m</span>
+          {% if s.status == 'paused' %}
+            <form method="post" action="{{ url_for('study_resume', session_id=s.id) }}"><button class="subtle-button" type="submit">Resume</button></form>
+          {% elif s.status == 'running' %}<span class="live-label">Live</span>{% endif %}
+        </div>
+      {% else %}
+        <div class="empty-note">Your first focus session is waiting.</div>
+      {% endfor %}
+    </section>
+  </aside>
+</section>
+{% endblock %}
