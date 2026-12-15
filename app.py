@@ -283,10 +283,31 @@ def habits():
             run = run + 1 if previous and completed_day == previous + timedelta(days=1) else 1
             longest_streak = max(longest_streak, run)
             previous = completed_day
-        cursor = today if today in done_dates else today - timedelta(days=1)
-        while cursor in done_dates:
-            current_streak += 1
-            cursor -= timedelta(days=1)
+        if selected_habit.schedule == "weekly":
+            completed_weeks = {(d.isocalendar().year, d.isocalendar().week) for d in done_dates}
+            current_week = today.isocalendar()[:2]
+            previous_week = (today - timedelta(days=7)).isocalendar()[:2]
+            cursor_week = current_week if current_week in completed_weeks else previous_week
+            while cursor_week in completed_weeks:
+                current_streak += 1
+                week_anchor = date.fromisocalendar(cursor_week[0], cursor_week[1], 1) - timedelta(days=7)
+                cursor_week = week_anchor.isocalendar()[:2]
+            longest_streak = 0
+            run_weeks = 0
+            previous_week = None
+            for week_key in sorted(completed_weeks):
+                week_date = date.fromisocalendar(week_key[0], week_key[1], 1)
+                if previous_week and week_date - previous_week == timedelta(days=7):
+                    run_weeks += 1
+                else:
+                    run_weeks = 1
+                longest_streak = max(longest_streak, run_weeks)
+                previous_week = week_date
+        else:
+            cursor = today if today in done_dates else today - timedelta(days=1)
+            while cursor in done_dates:
+                current_streak += 1
+                cursor -= timedelta(days=1)
         first_day, last_day = date(year, 1, 1), date(year, 12, 31)
         cursor = first_day - timedelta(days=first_day.weekday())
         heat_end = last_day + timedelta(days=6-last_day.weekday())
@@ -311,6 +332,9 @@ def habit_log(habit_id):
         day = date.fromisoformat(request.form.get("day", date.today().isoformat()))
     except ValueError:
         abort(400)
+    if day > date.today():
+        flash("Future dates cannot be checked in yet.", "error")
+        return redirect(url_for("habits", day=day.isoformat()))
     status = request.form.get("status")
     if status not in {"done", "missed"}:
         abort(400)
