@@ -484,29 +484,53 @@ def study_finish(session_id):
 def calendar():
     today = date.today()
     try:
-        year = int(request.args.get("year", today.year))
-        month = int(request.args.get("month", today.month))
+        year = max(2000, min(2100, int(request.args.get("year", today.year))))
+        month = max(1, min(12, int(request.args.get("month", today.month))))
         first = date(year, month, 1)
+        selected_day = date.fromisoformat(request.args.get("day", today.isoformat()))
     except (ValueError, TypeError):
-        year, month, first = today.year, today.month, date(today.year, today.month, 1)
+        year, month, first, selected_day = today.year, today.month, date(today.year, today.month, 1), today
     next_month = date(year + (month == 12), 1 if month == 12 else month + 1, 1)
     prev_month = date(year - (month == 1), 12 if month == 1 else month - 1, 1)
     start = first - timedelta(days=(first.weekday() + 1) % 7)
     cells = [start + timedelta(days=i) for i in range(42)]
     end = next_month - timedelta(days=1)
-    tasks_by_day = {}
-    for t in Task.query.filter(Task.user_id == current_user.id, Task.day >= start, Task.day <= end).all():
-        tasks_by_day.setdefault(t.day, []).append(t)
-    logs = HabitLog.query.filter(HabitLog.user_id == current_user.id, HabitLog.day >= start,
-                                 HabitLog.day <= end, HabitLog.status == "done").all()
-    done_days = {l.day for l in logs}
-    study_sessions = StudySession.query.filter(StudySession.user_id == current_user.id).all()
-    study_by_day = {}
-    for s in study_sessions:
-        study_by_day[s.started_at.date()] = study_by_day.get(s.started_at.date(), 0) + s.seconds
+
+    day_details = {d: {"tasks": [], "habits": [], "sessions": [], "study_seconds": 0, "goals": [], "reflection": None}
+                   for d in cells}
+    tasks = Task.query.filter(Task.user_id == current_user.id, Task.day >= start, Task.day <= cells[-1]).all()
+    for task in tasks:
+        day_details[task.day]["tasks"].append(task)
+
+    habit_logs = HabitLog.query.filter(HabitLog.user_id == current_user.id,
+                                       HabitLog.day >= start, HabitLog.day <= cells[-1]).all()
+    habits_by_id = {h.id: h for h in Habit.query.filter_by(user_id=current_user.id).all()}
+    for log in habit_logs:
+        log.habit_title = habits_by_id[log.habit_id].title if log.habit_id in habits_by_id else "Archived habit"
+        day_details[log.day]["habits"].append(log)
+
+    sessions = StudySession.query.filter(StudySession.user_id == current_user.id).all()
+    now = datetime.utcnow()
+    for session in sessions:
+        session_day = session.started_at.date()
+        if session_day in day_details:
+            elapsed = session.seconds + (max(0, int((now - session.started_at).total_seconds())) if session.status == "running" else 0)
+            day_details[session_day]["sessions"].append(session)
+            day_details[session_day]["study_seconds"] += elapsed
+
+    goals = Goal.query.filter(Goal.user_id == current_user.id, Goal.due_date >= start, Goal.due_date <= cells[-1]).all()
+    for goal in goals:
+        day_details[goal.due_date]["goals"].append(goal)
+
+    reflections = Reflection.query.filter(Reflection.user_id == current_user.id,
+                                           Reflection.day >= start, Reflection.day <= cells[-1]).all()
+    for reflection in reflections:
+        day_details[reflection.day]["reflection"] = reflection
+
+    selected_details = day_details.get(selected_day, {"tasks": [], "habits": [], "sessions": [], "study_seconds": 0, "goals": [], "reflection": None})
     return render_template("calendar.html", year=year, month=month, first=first, cells=cells,
-                           tasks_by_day=tasks_by_day, done_days=done_days, study_by_day=study_by_day,
-                           prev_month=prev_month, next_month=next_month)
+                           day_details=day_details, selected_day=selected_day, selected_details=selected_details,
+                           today=today, prev_month=prev_month, next_month=next_month)
 
 @app.route("/reflections", methods=["GET", "POST"])
 @login_required
