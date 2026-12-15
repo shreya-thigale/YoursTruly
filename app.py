@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 from functools import wraps
 
 from dotenv import load_dotenv
@@ -10,6 +10,7 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField
 from wtforms.validators import DataRequired, Email, Length, EqualTo
 from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import inspect, text
 
 load_dotenv()
 app = Flask(__name__)
@@ -87,6 +88,8 @@ class StudySession(db.Model):
     ended_at = db.Column(db.DateTime, nullable=True)
     seconds = db.Column(db.Integer, default=0)
     status = db.Column(db.String(20), default="running")
+    mode = db.Column(db.String(20), nullable=False, default="stopwatch")
+    duration_seconds = db.Column(db.Integer, nullable=True)
 
 class Reflection(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -117,6 +120,15 @@ def owned(model, item_id):
     if item is None or item.user_id != current_user.id:
         abort(404)
     return item
+
+def study_session_seconds(session, now=None):
+    now = now or datetime.utcnow()
+    total = session.seconds or 0
+    if session.status == "running":
+        total += max(0, int((now - session.started_at).total_seconds()))
+    if session.mode == "countdown" and session.duration_seconds is not None:
+        total = min(total, session.duration_seconds)
+    return max(0, total)
 
 @app.context_processor
 def inject_globals():
@@ -175,7 +187,8 @@ def dashboard():
     goals = Goal.query.filter_by(user_id=current_user.id, period="yearly").order_by(Goal.created_at.desc()).limit(4).all()
     habits = Habit.query.filter_by(user_id=current_user.id, active=True).all()
     logs = {x.habit_id: x for x in HabitLog.query.filter_by(user_id=current_user.id, day=today).all()}
-    total_seconds = sum(s.seconds for s in StudySession.query.filter_by(user_id=current_user.id).all())
+    study_sessions = StudySession.query.filter_by(user_id=current_user.id).all()
+    total_seconds = sum(study_session_seconds(session) for session in study_sessions)
     running = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
     done_count = sum(1 for t in tasks if t.done)
     pct = round(done_count / len(tasks) * 100) if tasks else 0
@@ -351,50 +364,93 @@ def task_delete(task_id):
 @login_required
 def study():
     if request.method == "POST":
-        subject = request.form.get("subject", "").strip()
-        if subject:
-            active = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
-            if active:
-                flash("Pause or finish your current session first.", "error")
-            else:
-                db.session.add(StudySession(user_id=current_user.id, subject=subject))
-                db.session.commit()
-                flash("Timer started. Focus on one thing at a time.", "success")
+        subject = request.form.get("subject", "").strip()[:100]
+        mode = request.form.get("mode", "stopwatch")
+        active = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
+        if not subject:
+            flash("Add what you are focusing on first.", "error")
+        elif mode not in {"stopwatch", "countdown"}:
+            flash("Choose stopwatch or countdown.", "error")
+        elif active:
+            flash("Pause or finish your current session first.", "error")
+        else:
+            duration_seconds = None
+            if mode == "countdown":
+                try:
+                    hours = int(request.form.get("duration_hours", 0))
+                    minutes = int(request.form.get("duration_minutes", 25))
+                    duration_seconds = hours * 3600 + minutes * 60
+                    if hours < 0 or minutes < 0 or duration_seconds < 60 or duration_seconds > 86400:
+                        raise ValueError
+                except (TypeError, ValueError):
+                    flash("Choose a countdown between 1 minute and 24 hours.", "error")
+                    return redirect(url_for("study"))
+            db.session.add(StudySession(user_id=current_user.id, subject=subject, mode=mode, duration_seconds=duration_seconds))
+            db.session.commit()
+            flash("Your focus session has started.", "success")
         return redirect(url_for("study"))
-    sessions = StudySession.query.filter_by(user_id=current_user.id).order_by(StudySession.started_at.desc()).limit(30).all()
     running = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
-    return render_template("study.html", sessions=sessions, running=running)
+    now = datetime.utcnow()
+    if running and running.mode == "countdown" and running.duration_seconds is not None:
+        elapsed = running.seconds + max(0, int((now - running.started_at).total_seconds()))
+        if elapsed >= running.duration_seconds:
+            running.seconds = running.duration_seconds
+            running.status = "finished"
+            running.ended_at = now
+            db.session.commit()
+            running = None
+    sessions = StudySession.query.filter_by(user_id=current_user.id).order_by(StudySession.started_at.desc()).limit(30).all()
+    return render_template("study.html", sessions=sessions, running=running, now=now, utc=timezone.utc)
+
+def _add_session_elapsed(session):
+    if session.status == "running":
+        elapsed = max(0, int((datetime.utcnow() - session.started_at).total_seconds()))
+        session.seconds += elapsed
+        if session.mode == "countdown" and session.duration_seconds is not None:
+            session.seconds = min(session.seconds, session.duration_seconds)
 
 @app.post("/study/<int:session_id>/pause")
 @login_required
 def study_pause(session_id):
-    s = owned(StudySession, session_id)
-    if s.status == "running":
-        s.seconds += max(0, int((datetime.utcnow() - s.started_at).total_seconds()))
-        s.status = "paused"
+    session = owned(StudySession, session_id)
+    if session.status == "running":
+        _add_session_elapsed(session)
+        if session.mode == "countdown" and session.duration_seconds is not None and session.seconds >= session.duration_seconds:
+            session.status = "finished"
+            session.ended_at = datetime.utcnow()
+        else:
+            session.status = "paused"
         db.session.commit()
     return redirect(url_for("study"))
 
 @app.post("/study/<int:session_id>/resume")
 @login_required
 def study_resume(session_id):
-    s = owned(StudySession, session_id)
-    if s.status == "paused":
-        s.started_at = datetime.utcnow()
-        s.status = "running"
-        db.session.commit()
+    session = owned(StudySession, session_id)
+    if session.status == "paused":
+        another = StudySession.query.filter_by(user_id=current_user.id, status="running").filter(StudySession.id != session.id).first()
+        if another:
+            flash("Pause or finish your current session before resuming another.", "error")
+        elif session.mode == "countdown" and session.duration_seconds is not None and session.seconds >= session.duration_seconds:
+            session.status = "finished"
+            session.ended_at = datetime.utcnow()
+            db.session.commit()
+        else:
+            session.started_at = datetime.utcnow()
+            session.status = "running"
+            db.session.commit()
     return redirect(url_for("study"))
 
 @app.post("/study/<int:session_id>/finish")
 @login_required
 def study_finish(session_id):
-    s = owned(StudySession, session_id)
-    if s.status == "running":
-        s.seconds += max(0, int((datetime.utcnow() - s.started_at).total_seconds()))
-    s.status = "finished"
-    s.ended_at = datetime.utcnow()
-    db.session.commit()
-    flash("Study session saved. Well done showing up.", "success")
+    session = owned(StudySession, session_id)
+    if session.status in {"running", "paused"}:
+        _add_session_elapsed(session)
+        session.status = "finished"
+        session.ended_at = datetime.utcnow()
+        db.session.commit()
+        flash("Focus session saved. Well done showing up.", "success")
     return redirect(url_for("study"))
 
 @app.route("/calendar")
@@ -457,7 +513,7 @@ def analytics():
     sessions = StudySession.query.filter_by(user_id=current_user.id).all()
     habits = Habit.query.filter_by(user_id=current_user.id).all()
     logs = HabitLog.query.filter_by(user_id=current_user.id, status="done").all()
-    total_study = sum(s.seconds + (int((datetime.utcnow()-s.started_at).total_seconds()) if s.status == "running" else 0) for s in sessions)
+    total_study = sum(study_session_seconds(session) for session in sessions)
     month_tasks = [t for t in tasks if t.day >= month_start]
     return render_template("analytics.html", tasks=tasks, sessions=sessions, habits=habits, logs=logs,
                            total_study=total_study, month_tasks=month_tasks)
@@ -482,6 +538,12 @@ def not_found(error):
 
 with app.app_context():
     db.create_all()
+    existing_columns = {column["name"] for column in inspect(db.engine).get_columns("study_session")}
+    with db.engine.begin() as connection:
+        if "mode" not in existing_columns:
+            connection.execute(text("ALTER TABLE study_session ADD COLUMN mode VARCHAR(20) NOT NULL DEFAULT "stopwatch""))
+        if "duration_seconds" not in existing_columns:
+            connection.execute(text("ALTER TABLE study_session ADD COLUMN duration_seconds INTEGER"))
 
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG", "0") == "1")
