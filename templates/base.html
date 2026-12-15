@@ -13,7 +13,7 @@
   <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">✿</span> YoursTruly<span class="brand-dot">.</span></a>
   {% if current_user.is_authenticated %}
   <nav class="topnav">
-    <a href="{{ url_for('dashboard') }}">My space</a><a href="{{ url_for('calendar') }}">Calendar</a>
+    <a href="{{ url_for('dashboard') }}">My space</a><a href="{{ url_for('study') }}">Timer</a><a href="{{ url_for('calendar') }}">Calendar</a>
     <a href="{{ url_for('goals') }}">Goals</a><a href="{{ url_for('settings') }}">Settings</a>
     <a class="nav-user" href="{{ url_for('settings') }}">{{ current_user.name.split()[0] }} ↗</a>
     <a href="{{ url_for('logout') }}" class="signout">Sign out</a>
