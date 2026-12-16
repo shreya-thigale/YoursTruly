@@ -15,19 +15,11 @@
     <h2>Make today count</h2>
     {% for task in tasks %}
     <div class="task-manage">
-      <form method="post" action="{{ url_for('task_toggle', task_id=task.id) }}">
+      <form method="post" action="{{ url_for('task_toggle', task_id=task.id) }}" data-task-toggle>
         <button class="check-circle {{ 'is-checked' if task.done else '' }}" aria-label="{{ 'Reopen' if task.done else 'Complete' }} {{ task.title }}" aria-pressed="{{ 'true' if task.done else 'false' }}">{{ '✓' if task.done else '' }}</button>
       </form>
       <div class="task-main">
-        <details class="task-inline-editor task-inline-editor-page">
-          <summary class="task-title-trigger {{ 'strike' if task.done else '' }}">{{ task.title }}</summary>
-          <form method="post" action="{{ url_for('task_edit', task_id=task.id) }}" class="task-inline-form">
-            <input type="hidden" name="source" value="tasks">
-            <label>Task<input class="field" name="title" maxlength="180" required value="{{ task.title }}"></label>
-            <label>Date<input class="field" type="date" name="day" required value="{{ task.day.isoformat() }}"></label>
-            <button class="button small">Save task</button>
-          </form>
-        </details>
+        <b class="task-title {{ 'strike' if task.done else '' }}">{{ task.title }}</b>
         {% if task.reason %}<small class="muted">Reason: {{ task.reason }}</small>{% endif %}
       </div>
       <form method="post" action="{{ url_for('task_delete', task_id=task.id) }}"><button class="subtle-button" aria-label="Delete {{ task.title }}">×</button></form>
