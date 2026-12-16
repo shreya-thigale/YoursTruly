@@ -412,7 +412,8 @@ def study():
     if focus_session is None:
         focus_session = StudySession.query.filter_by(user_id=current_user.id, status="paused").order_by(StudySession.started_at.desc()).first()
     is_running = bool(focus_session and focus_session.status == "running")
-    return render_template("study.html", focus_session=focus_session, is_running=is_running, now=now, utc=timezone.utc)
+    recent_sessions = StudySession.query.filter_by(user_id=current_user.id, status="finished").order_by(StudySession.ended_at.desc(), StudySession.id.desc()).limit(10).all()
+    return render_template("study.html", focus_session=focus_session, is_running=is_running, now=now, utc=timezone.utc, recent_sessions=recent_sessions)
 
 @app.post("/study/<int:session_id>/pause")
 @login_required
