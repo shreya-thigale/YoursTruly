@@ -13,6 +13,11 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import inspect, text
 
 load_dotenv()
+
+def utcnow_naive():
+    """Return UTC as a naive datetime to match the existing SQLite columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-only-change-me")
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///yourstruly.db")
@@ -29,7 +34,7 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(160), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
     theme = db.Column(db.String(30), default="lavender")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow_naive)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -50,7 +55,7 @@ class Goal(db.Model):
     due_date = db.Column(db.Date, nullable=True)
     status = db.Column(db.String(20), default="in progress")
     category = db.Column(db.String(60), default="Personal")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow_naive)
 
 class Habit(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -58,7 +63,7 @@ class Habit(db.Model):
     title = db.Column(db.String(120), nullable=False)
     schedule = db.Column(db.String(20), default="daily")
     active = db.Column(db.Boolean, default=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow_naive)
 
 class HabitLog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -67,7 +72,7 @@ class HabitLog(db.Model):
     day = db.Column(db.Date, nullable=False)
     status = db.Column(db.String(20), nullable=False)  # done / missed
     reason = db.Column(db.Text, default="")
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=utcnow_naive)
     __table_args__ = (db.UniqueConstraint("habit_id", "day", name="habit_day_unique"),)
 
 class Task(db.Model):
@@ -84,7 +89,7 @@ class StudySession(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
     subject = db.Column(db.String(100), nullable=False)
-    started_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    started_at = db.Column(db.DateTime, nullable=False, default=utcnow_naive)
     ended_at = db.Column(db.DateTime, nullable=True)
     seconds = db.Column(db.Integer, default=0)
     status = db.Column(db.String(20), default="running")
@@ -122,7 +127,7 @@ def owned(model, item_id):
     return item
 
 def study_session_seconds(session, now=None):
-    now = now or datetime.utcnow()
+    now = now or utcnow_naive()
     total = session.seconds or 0
     if session.status == "running":
         total += max(0, int((now - session.started_at).total_seconds()))
@@ -132,7 +137,7 @@ def study_session_seconds(session, now=None):
 
 def _add_session_elapsed(session):
     """Persist the elapsed time accumulated by a running focus session."""
-    now = datetime.utcnow()
+    now = utcnow_naive()
     session.seconds = study_session_seconds(session, now)
     session.started_at = now
 
@@ -300,7 +305,7 @@ def habit_log(habit_id):
         return redirect(url_for("habits", day=day.isoformat()))
     log = HabitLog.query.filter_by(user_id=current_user.id, habit_id=habit.id, day=day).first()
     if log:
-        log.status, log.reason, log.updated_at = status, reason, datetime.utcnow()
+        log.status, log.reason, log.updated_at = status, reason, utcnow_naive()
     else:
         db.session.add(HabitLog(user_id=current_user.id, habit_id=habit.id, day=day,
                                 status=status, reason=reason))
@@ -324,7 +329,7 @@ def habit_log_edit(log_id):
     if status in {"done", "missed"}:
         log.status = status
         log.reason = request.form.get("reason", "").strip()[:1000]
-        log.updated_at = datetime.utcnow()
+        log.updated_at = utcnow_naive()
         db.session.commit()
         flash("Habit check-in updated.", "success")
     return redirect(url_for("calendar", year=log.day.year, month=log.day.month, day=log.day.isoformat()))
@@ -433,7 +438,7 @@ def study():
             flash("Your focus session has started.", "success")
         return redirect(url_for("study"))
 
-    now = datetime.utcnow()
+    now = utcnow_naive()
     focus_session = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
     if focus_session and focus_session.mode == "countdown" and focus_session.duration_seconds is not None:
         elapsed = focus_session.seconds + max(0, int((now - focus_session.started_at).total_seconds()))
@@ -457,7 +462,7 @@ def study_pause(session_id):
         _add_session_elapsed(session)
         if session.mode == "countdown" and session.duration_seconds is not None and session.seconds >= session.duration_seconds:
             session.status = "finished"
-            session.ended_at = datetime.utcnow()
+            session.ended_at = utcnow_naive()
         else:
             session.status = "paused"
         db.session.commit()
@@ -473,10 +478,10 @@ def study_resume(session_id):
             flash("Pause or finish your current session before resuming another.", "error")
         elif session.mode == "countdown" and session.duration_seconds is not None and session.seconds >= session.duration_seconds:
             session.status = "finished"
-            session.ended_at = datetime.utcnow()
+            session.ended_at = utcnow_naive()
             db.session.commit()
         else:
-            session.started_at = datetime.utcnow()
+            session.started_at = utcnow_naive()
             session.status = "running"
             db.session.commit()
     return redirect(url_for("study"))
@@ -488,7 +493,7 @@ def study_finish(session_id):
     if session.status in {"running", "paused"}:
         _add_session_elapsed(session)
         session.status = "finished"
-        session.ended_at = datetime.utcnow()
+        session.ended_at = utcnow_naive()
         db.session.commit()
         flash("Focus session saved. Well done showing up.", "success")
     return redirect(url_for("study"))
