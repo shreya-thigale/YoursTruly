@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}YoursTruly{% endblock %} · YoursTruly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='botanical.css') }}">
 </head>
@@ -32,6 +32,6 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer class="footer"><span class="footer-note">A little progress, made with care.</span><span class="footer-byline">Made by YoursTruly · <a href="https://x.com/shreyathigale" target="_blank" rel="noopener noreferrer">Shreya Thigale</a> <span class="footer-handle">@shreyathigale</span></span><a class="footer-coffee" href="https://buymeacoffee.com/shreyathigale" target="_blank" rel="noopener noreferrer">Enjoying YoursTruly? Buy me a coffee ↗</a></footer>
+<footer class="footer"><span class="footer-note">A little progress, made with care.</span><span class="footer-byline">Made by YoursTruly · <a href="https://x.com/shreyathigale" target="_blank" rel="noopener noreferrer">Shreya Thigale</a> <span class="footer-handle">@shreyathigale</span></span><a class="footer-coffee" href="https://buymeacoffee.com/shreyathigale" target="_blank" rel="noopener noreferrer">Support my work · Buy me a coffee ↗</a></footer>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body></html>
