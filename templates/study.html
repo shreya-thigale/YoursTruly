@@ -15,7 +15,7 @@
     {% if focus_session %}
       <div class="focus-status"><i></i> {{ 'In progress' if is_running else 'Paused' }} · {{ 'Countdown' if focus_session.mode == 'countdown' else 'Stopwatch' }}</div>
       <div class="focus-orbit {{ 'is-running' if is_running else '' }}" aria-hidden="true">
-        <span class="orbit-dot"></span><span class="orbit-flower">✿</span>
+        <span class="bloom-aura" aria-hidden="true"></span><span class="orbit-dot"></span><span class="orbit-flower">✿</span><span class="bloom-spark bloom-spark-one" aria-hidden="true">✧</span><span class="bloom-spark bloom-spark-two" aria-hidden="true">✦</span><span class="bloom-spark bloom-spark-three" aria-hidden="true">✧</span><span class="bloom-spark bloom-spark-four" aria-hidden="true">✦</span>
       </div>
       <div class="focus-clock-label">BLOOM TIMER</div>
       <div class="focus-clock" data-focus-timer data-mode="{{ focus_session.mode }}" data-state="{{ focus_session.status }}" data-seconds="{{ focus_session.seconds }}" data-duration="{{ focus_session.duration_seconds or 0 }}" {% if is_running %}data-started="{{ focus_session.started_at.replace(tzinfo=utc).timestamp() }}"{% endif %}>00:00:00</div>
@@ -33,7 +33,7 @@
     {% else %}
       <div class="focus-status"><i></i> Ready when you are</div>
       <div class="focus-orbit {{ 'is-running' if is_running else '' }}" aria-hidden="true">
-        <span class="orbit-dot"></span><span class="orbit-flower">✿</span>
+        <span class="bloom-aura" aria-hidden="true"></span><span class="orbit-dot"></span><span class="orbit-flower">✿</span><span class="bloom-spark bloom-spark-one" aria-hidden="true">✧</span><span class="bloom-spark bloom-spark-two" aria-hidden="true">✦</span><span class="bloom-spark bloom-spark-three" aria-hidden="true">✧</span><span class="bloom-spark bloom-spark-four" aria-hidden="true">✦</span>
       </div>
       <div class="focus-clock-label">BLOOM TIMER</div>
       <div class="focus-clock" data-idle-clock>00:00:00</div>
