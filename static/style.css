@@ -671,6 +671,60 @@ html[data-theme="dark"] .calendar-day .day-number,html[data-theme="dark"] .calen
 html[data-theme="dark"] .cell-entry{background:#252222}html[data-theme="dark"] .focus-entry{background:#24222a}html[data-theme="dark"] .habit-entry{background:#202420}
 @media(max-width:760px){.calendar-day{min-height:135px;padding:6px}.entry-meta{font-size:7px}}
 @media(max-width:520px){.calendar-grid{min-width:720px}.calendar-day{min-height:130px}}
+
+/* The selected date opens as a composed, full-row planner; untouched dates stay calm previews. */
+.calendar-day:not(.selected){min-height:146px;padding:10px;background:#fffefa;transition:background .16s ease,box-shadow .16s ease}
+.calendar-day:not(.selected):hover{background:#fff7f2;box-shadow:inset 0 0 0 1px #e7ccd4}
+.calendar-date-head{display:flex;align-items:center;gap:7px;min-height:20px}
+.calendar-day .day-number{font:600 17px Inter,Arial,sans-serif;color:var(--ink);text-decoration:none}
+.calendar-day .day-number:hover{color:var(--pink)}
+.calendar-day .today-label,.calendar-day .selected-day-label{font:700 8px Inter,Arial,sans-serif;letter-spacing:.8px;color:var(--pink)}
+.calendar-day .selected-day-label{margin-left:auto;color:var(--muted)}
+.calendar-preview{display:grid;gap:5px;margin-top:9px;align-content:start}
+.preview-line{display:flex;gap:5px;align-items:flex-start;color:#514b53;font-size:10px;line-height:1.3;min-width:0}
+.preview-line i{font-style:normal;color:var(--pink);flex:none}
+.preview-line span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.preview-done span{text-decoration:line-through;color:var(--muted)}.preview-focus i{color:var(--blue)}.preview-habit i{color:var(--green)}
+.preview-more,.preview-empty{font-size:9px;color:var(--blue);text-decoration:none}.preview-empty{color:var(--muted);padding:5px 0}
+.calendar-day.selected{grid-column:1/-1;display:block;min-height:0;padding:20px 22px;background:linear-gradient(135deg,#fffdfa,#fff7f4);border:1px solid #ead9d5;border-radius:0;box-shadow:inset 0 0 0 1px #f2e6e4;z-index:3;opacity:1}
+.calendar-day.selected .calendar-date-head{padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.calendar-day.selected .day-number{font:30px Fraunces,serif;color:var(--ink)}
+.expanded-day-content{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:22px;align-items:start}
+.expanded-tasks,.expanded-info{min-width:0}
+.expanded-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px}
+.expanded-section-head h3{font:22px Fraunces,serif;margin:4px 0 0;color:var(--ink)}
+.expanded-section-head h3 span{font:600 11px Inter,Arial,sans-serif;color:var(--muted);vertical-align:middle;margin-left:3px}
+.cell-footer-link{font-size:10px;color:var(--blue);text-decoration:none;white-space:nowrap}
+.expanded-entry-list,.compact-entry-list{display:grid}
+.expanded-entry{display:flex;align-items:center;gap:11px;padding:11px 3px;border-bottom:1px solid var(--line);min-width:0}
+.entry-check{width:20px;height:20px;border:1px solid #cfb6c4;background:transparent;border-radius:50%;color:var(--green);cursor:pointer;flex:none}
+.expanded-entry-copy,.compact-entry-copy{min-width:0;flex:1}
+.expanded-entry-copy b,.compact-entry-copy b{display:block;color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+.expanded-entry-copy small,.compact-entry-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px;overflow-wrap:anywhere}
+.expanded-entry.is-done .expanded-entry-copy b{text-decoration:line-through;color:var(--muted)}
+.entry-delete{border:0;background:transparent;color:#9b929a;font-size:19px;line-height:1;cursor:pointer;padding:2px 5px}.entry-delete:hover{color:var(--pink)}
+.expanded-side{display:grid;gap:14px}
+.expanded-info{padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.56)}
+.expanded-info .expanded-section-head h3{font-size:18px}
+.compact-entry{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+.compact-entry-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#f3eef8;color:var(--blue);font-size:13px;flex:none}
+.compact-entry-icon.habit-mark{background:#edf4ed;color:var(--green)}
+.expanded-empty{font-size:11px;color:var(--muted);padding:12px 0;border-top:1px solid var(--line);margin:0}
+.expanded-add-task{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.expanded-add-task .field{min-width:0;padding:10px 11px;font-size:11px}.expanded-add-task .button{padding:9px 13px;font-size:10px}
+.calendar-day.selected .cell-edit summary{cursor:pointer;color:var(--blue);font-size:10px;font-weight:600;list-style:none;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
+.calendar-day.selected .cell-edit summary::-webkit-details-marker{display:none}
+.calendar-day.selected .cell-edit[open]{position:relative;z-index:7;width:min(270px,70vw);margin:0 0 0 auto;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.calendar-day.selected .cell-edit .stack-form{gap:8px}.calendar-day.selected .cell-edit .stack-form label{font-size:10px}.calendar-day.selected .cell-edit .field{padding:8px;font-size:11px}
+.calendar-legend{align-items:center}
+html[data-theme="dark"] .calendar-day:not(.selected){background:#151515}
+html[data-theme="dark"] .calendar-day:not(.selected):hover{background:#202020;box-shadow:inset 0 0 0 1px #444}
+html[data-theme="dark"] .calendar-day.selected{background:linear-gradient(135deg,#191919,#151515);border-color:#3b353b;box-shadow:inset 0 0 0 1px #272727}
+html[data-theme="dark"] .calendar-day .day-number,html[data-theme="dark"] .expanded-section-head h3,html[data-theme="dark"] .expanded-entry-copy b,html[data-theme="dark"] .compact-entry-copy b{color:#ededed}
+html[data-theme="dark"] .preview-line{color:#c3bec4}
+html[data-theme="dark"] .expanded-info{background:#191919;border-color:#333}
+@media(max-width:760px){.calendar-day.selected{padding:16px}.expanded-day-content{grid-template-columns:1fr}.expanded-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.calendar-day.selected{padding:13px}.expanded-day-content{gap:15px}.expanded-side{grid-template-columns:1fr}.expanded-add-task{grid-template-columns:1fr 120px}.expanded-add-task .button{grid-column:1/-1}}
 html[data-theme="dark"] .month-arrow{color:#ddd;border-color:#484848}
 html[data-theme="dark"] .journal-field{background:repeating-linear-gradient(#151515,#151515 31px,#292929 32px);color:#f1f1f1}
 html[data-theme="dark"] .stats-grid .stat-card span{color:#ccc}
