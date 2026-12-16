@@ -536,19 +536,6 @@ def analytics():
     return render_template("analytics.html", tasks=tasks, sessions=sessions, habits=habits, logs=logs,
                            total_study=total_study, month_tasks=month_tasks)
 
-@app.route("/settings", methods=["GET", "POST"])
-@login_required
-def settings():
-    if request.method == "POST":
-        theme = request.form.get("theme", "lavender")
-        if theme not in {"lavender", "starry", "citrus", "rose"}:
-            theme = "lavender"
-        current_user.theme = theme
-        current_user.name = request.form.get("name", current_user.name).strip()[:80] or current_user.name
-        db.session.commit()
-        flash("Your space has been personalized.", "success")
-        return redirect(url_for("settings"))
-    return render_template("settings.html")
 
 @app.errorhandler(404)
 def not_found(error):
