@@ -743,6 +743,16 @@ html[data-theme="dark"] .calendar-day.selected .zoom-date-full{color:#eee}
 @media(max-width:480px){.calendar-day.selected .expanded-side{grid-template-columns:1fr}.calendar-day.selected .expanded-add-task{grid-template-columns:1fr 125px}.calendar-day.selected .expanded-add-task .button{grid-column:1/-1}.calendar-day.selected .zoom-date-full{font-size:15px}}
 .calendar-day:not(.selected){cursor:pointer}
 .calendar-day:not(.selected) .calendar-preview{pointer-events:none}
+
+/* To-do controls: compact square checks with a clear completed state. */
+.check-circle,.entry-check{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;padding:0;border:1.5px solid #cdbbc6;border-radius:7px;background:var(--paper);color:transparent;font:700 13px/1 Inter,Arial,sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
+.check-circle:hover,.entry-check:hover{transform:translateY(-1px);border-color:var(--pink);box-shadow:0 3px 9px #7c496516}
+.check-circle.is-checked,.entry-check.is-checked{background:var(--ink);border-color:var(--ink);color:var(--paper);box-shadow:0 2px 5px #27345b20}
+.check-circle:focus-visible,.entry-check:focus-visible{outline:3px solid color-mix(in srgb,var(--pink) 45%,transparent);outline-offset:2px}
+.task-row .check-circle,.task-manage .check-circle{width:23px;height:23px}
+.expanded-entry .entry-check{width:21px;height:21px;border-radius:6px}
+html[data-theme="dark"] .check-circle,html[data-theme="dark"] .entry-check{background:#201d23;border-color:#655866;color:transparent}
+html[data-theme="dark"] .check-circle.is-checked,html[data-theme="dark"] .entry-check.is-checked{background:#e6dbe8;border-color:#e6dbe8;color:#201d23;box-shadow:none}
 html[data-theme="dark"] .month-arrow{color:#ddd;border-color:#484848}
 html[data-theme="dark"] .journal-field{background:repeating-linear-gradient(#151515,#151515 31px,#292929 32px);color:#f1f1f1}
 html[data-theme="dark"] .stats-grid .stat-card span{color:#ccc}
