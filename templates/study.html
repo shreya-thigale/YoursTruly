@@ -67,6 +67,7 @@
             <div class="history-mark">✿</div>
             <div class="history-main"><strong>{{ item.subject }}</strong><span>{{ item.ended_at.strftime('%d %b %Y · %I:%M %p') if item.ended_at else item.started_at.strftime('%d %b %Y · %I:%M %p') }}</span></div>
             <div class="history-meta"><strong data-history-seconds="{{ item.seconds or 0 }}">00:00</strong><span>{{ 'Countdown' if item.mode == 'countdown' else 'Stopwatch' }}</span></div>
+            <form method="post" action="{{ url_for('study_delete', session_id=item.id) }}" class="history-delete-form" data-delete-session><button class="history-delete" type="submit" aria-label="Delete {{ item.subject }}" title="Delete session">×</button></form>
           </article>
         {% endfor %}
       </div>
