@@ -130,6 +130,12 @@ def study_session_seconds(session, now=None):
         total = min(total, session.duration_seconds)
     return max(0, total)
 
+def _add_session_elapsed(session):
+    """Persist the elapsed time accumulated by a running focus session."""
+    now = datetime.utcnow()
+    session.seconds = study_session_seconds(session, now)
+    session.started_at = now
+
 @app.context_processor
 def inject_globals():
     return {"today": date.today(), "current_year": date.today().year}
