@@ -64,3 +64,47 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-family:Fraunces,serif;font-weight:600;letter-
   .focus-controls{flex-direction:column}
   .focus-controls form{width:100%}
 }
+
+/* Focus room refinement: centered flower glyph, orbiting timer dot, history and small-screen layout */
+.focus-workspace{width:min(100%,680px);margin:0 auto}
+.focus-card{width:100%;box-sizing:border-box}
+.focus-orbit{position:relative;width:clamp(150px,32vw,190px);height:clamp(150px,32vw,190px);margin:20px auto 12px;border:1px solid #eadde0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fffaf7 0 57%,#f8eef0 58% 59%,#fffaf7 60%);box-shadow:inset 0 0 0 8px #fffaf7,0 8px 24px #8b69700d}
+.orbit-flower{font-family:Georgia,serif;font-size:clamp(64px,14vw,88px);line-height:1;color:#d995ad;text-shadow:0 3px 0 #f4dce4;transform:translateY(-2px)}
+.orbit-dot{position:absolute;inset:5px;border-radius:50%;pointer-events:none}
+.orbit-dot:before{content:"";position:absolute;left:50%;top:-4px;width:9px;height:9px;border-radius:50%;background:#c99a73;box-shadow:0 0 0 4px #c99a7320;transform:translateX(-50%)}
+.focus-orbit.is-running .orbit-dot{animation:focus-dot-orbit 8s linear infinite}
+@keyframes focus-dot-orbit{to{transform:rotate(360deg)}}
+.focus-history{width:min(100%,680px);margin:20px auto 0;box-sizing:border-box;padding:clamp(18px,4vw,26px)}
+.history-heading h2{font:600 24px Fraunces,serif;margin:5px 0}
+.history-heading p{font-size:12px;margin:0}
+.history-list{display:grid;margin-top:16px}
+.history-item{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line);min-width:0}
+.history-mark{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;background:#f8edf0;color:#c887a0;font-size:20px}
+.history-main{display:grid;gap:4px;min-width:0;flex:1}
+.history-main strong{font-size:13px;overflow-wrap:anywhere}
+.history-main span,.history-meta span{font-size:10px;color:var(--muted)}
+.history-meta{display:grid;gap:4px;text-align:right;flex:0 0 auto}
+.history-meta strong{font-size:13px;font-variant-numeric:tabular-nums}
+.history-empty{font-size:13px;color:var(--muted);margin:18px 0 2px}
+.focus-footnote{padding:0 12px}
+@media(max-width:600px){
+ .focus-heading{padding:0 12px}
+ .focus-workspace,.focus-history{width:100%;max-width:100%}
+ .focus-card{padding:22px 16px}
+ .focus-orbit{width:148px;height:148px;margin:16px auto 12px}
+ .orbit-flower{font-size:68px}
+ .focus-clock{font-size:clamp(38px,11vw,54px);letter-spacing:-1px;white-space:nowrap}
+ .focus-form{width:100%;max-width:100%}
+ .focus-controls{width:100%;max-width:100%}
+ .focus-history{margin-top:16px;padding:18px 15px}
+ .history-item{gap:9px}
+ .history-mark{width:34px;height:34px;flex-basis:34px}
+ .history-main strong{font-size:12px}
+}
+@media(max-width:360px){
+ .focus-controls{flex-direction:column}
+ .focus-controls form{width:100%}
+ .history-main span{font-size:9px}
+ .history-meta strong{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.focus-orbit.is-running .orbit-dot{animation:none}}
