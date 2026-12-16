@@ -1,4 +1,5 @@
 import os
+import calendar as pycalendar
 from datetime import datetime, date, timedelta, timezone
 from functools import wraps
 
@@ -62,6 +63,10 @@ class Habit(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
     title = db.Column(db.String(120), nullable=False)
     schedule = db.Column(db.String(20), default="daily")
+    start_date = db.Column(db.Date, nullable=True)
+    end_date = db.Column(db.Date, nullable=True)
+    weekly_target = db.Column(db.Integer, nullable=False, default=7)
+    color = db.Column(db.String(16), nullable=False, default="#e9a0bb")
     active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=utcnow_naive)
 
@@ -197,7 +202,6 @@ def logout():
 def dashboard():
     today = date.today()
     tasks = Task.query.filter_by(user_id=current_user.id, day=today).order_by(Task.position, Task.id.desc()).all()
-    goals = Goal.query.filter_by(user_id=current_user.id, period="yearly").order_by(Goal.created_at.desc()).limit(4).all()
     habits = Habit.query.filter_by(user_id=current_user.id, active=True).all()
     logs = {x.habit_id: x for x in HabitLog.query.filter_by(user_id=current_user.id, day=today).all()}
     study_sessions = StudySession.query.filter_by(user_id=current_user.id).all()
@@ -205,39 +209,13 @@ def dashboard():
     running = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
     done_count = sum(1 for t in tasks if t.done)
     pct = round(done_count / len(tasks) * 100) if tasks else 0
-    return render_template("dashboard.html", tasks=tasks, goals=goals, habits=habits, logs=logs,
+    return render_template("dashboard.html", tasks=tasks, habits=habits, logs=logs,
                            study_seconds=total_seconds, running=running, pct=pct, done_count=done_count)
 
 @app.route("/goals", methods=["GET", "POST"])
 @login_required
 def goals():
-    if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        period = request.form.get("period", "yearly")
-        if not title or period not in {"yearly", "monthly", "weekly", "daily"}:
-            flash("Please enter a goal and choose a valid time frame.", "error")
-        else:
-            due = request.form.get("due_date")
-            parent_id = request.form.get("parent_id") or None
-            if parent_id:
-                parent = owned(Goal, int(parent_id))
-            goal = Goal(user_id=current_user.id, title=title,
-                        description=request.form.get("description", "").strip(),
-                        period=period, category=request.form.get("category", "Personal"),
-                        target=float(request.form["target"]) if request.form.get("target") else None,
-                        unit=request.form.get("unit", "").strip(),
-                        due_date=date.fromisoformat(due) if due else None,
-                        parent_id=int(parent_id) if parent_id else None)
-            db.session.add(goal)
-            db.session.commit()
-            flash("A new goal has been planted.", "success")
-        return redirect(url_for("goals"))
-    period = request.args.get("period", "yearly")
-    if period not in {"yearly", "monthly", "weekly", "daily"}:
-        period = "yearly"
-    all_goals = Goal.query.filter_by(user_id=current_user.id).order_by(Goal.due_date.asc()).all()
-    return render_template("goals.html", goals=[g for g in all_goals if g.period == period],
-                           all_goals=all_goals, period=period)
+    return redirect(url_for("habits"))
 
 @app.post("/goals/<int:goal_id>/progress")
 @login_required
@@ -271,23 +249,80 @@ def goal_delete(goal_id):
 @app.route("/habits", methods=["GET", "POST"])
 @login_required
 def habits():
+    today = date.today()
+    palette = ["#edaa80", "#e68c8f", "#e69cba", "#b29ad5", "#8eacd6", "#79b8ae", "#d4bd69"]
     if request.method == "POST":
         title = request.form.get("title", "").strip()
-        if title:
-            db.session.add(Habit(user_id=current_user.id, title=title,
-                                 schedule=request.form.get("schedule", "daily")))
+        try:
+            start_date = date.fromisoformat(request.form.get("start_date", ""))
+            end_value = request.form.get("end_date", "").strip()
+            end_date = date.fromisoformat(end_value) if end_value else None
+            weekly_target = int(request.form.get("weekly_target", "7"))
+        except (ValueError, TypeError):
+            flash("Choose a valid tracking period and weekly target.", "error")
+            return redirect(url_for("habits"))
+        color = request.form.get("color", palette[2])
+        if not title or len(title) > 120 or weekly_target not in range(1, 8) or (end_date and end_date < start_date) or color not in palette:
+            flash("Check the habit name, dates, and weekly target.", "error")
+        else:
+            db.session.add(Habit(user_id=current_user.id, title=title, schedule="weekly",
+                                 start_date=start_date, end_date=end_date,
+                                 weekly_target=weekly_target, color=color))
             db.session.commit()
-            flash("Habit added. Small steps count.", "success")
-        return redirect(url_for("habits"))
-    selected_day = request.args.get("day")
+            flash("Habit added to your tracker.", "success")
+        return redirect(url_for("habits", year=start_date.year, month=start_date.month))
     try:
-        day = date.fromisoformat(selected_day) if selected_day else date.today()
-    except ValueError:
-        day = date.today()
-    habits_list = Habit.query.filter_by(user_id=current_user.id, active=True).all()
-    logs = {l.habit_id: l for l in HabitLog.query.filter_by(user_id=current_user.id, day=day).all()}
-    history = HabitLog.query.filter_by(user_id=current_user.id).order_by(HabitLog.day.desc()).limit(100).all()
-    return render_template("habits.html", habits=habits_list, logs=logs, day=day, history=history)
+        selected_day = request.args.get("day")
+        if selected_day and "year" not in request.args and "month" not in request.args:
+            selected_reference = date.fromisoformat(selected_day)
+            year, month = selected_reference.year, selected_reference.month
+        else:
+            year = int(request.args.get("year", today.year))
+            month = int(request.args.get("month", today.month))
+        first_day = date(year, month, 1)
+    except (ValueError, TypeError):
+        first_day = date(today.year, today.month, 1)
+        year, month = first_day.year, first_day.month
+    previous_month = date(year - (month == 1), 12 if month == 1 else month - 1, 1)
+    next_month = date(year + (month == 12), 1 if month == 12 else month + 1, 1)
+    month_last = date(year, month, pycalendar.monthrange(year, month)[1])
+    month_weeks = pycalendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
+    habits_list = Habit.query.filter_by(user_id=current_user.id, active=True).order_by(Habit.created_at.asc(), Habit.id.asc()).all()
+    logs = HabitLog.query.filter(HabitLog.user_id == current_user.id,
+                                 HabitLog.day >= first_day, HabitLog.day <= month_last).all()
+    current_week_start = today - timedelta(days=today.weekday())
+    current_week_logs = HabitLog.query.filter(HabitLog.user_id == current_user.id,
+                                               HabitLog.day >= current_week_start,
+                                               HabitLog.day <= today,
+                                               HabitLog.status == "done").all()
+    current_week_counts = {}
+    for log in current_week_logs:
+        current_week_counts[log.habit_id] = current_week_counts.get(log.habit_id, 0) + 1
+    logs_by_habit = {}
+    for log in logs:
+        logs_by_habit.setdefault(log.habit_id, {})[log.day] = log
+    habit_cards = []
+    for habit in habits_list:
+        start_day = habit.start_date or (habit.created_at.date() if habit.created_at else today)
+        habit_log_map = logs_by_habit.get(habit.id, {})
+        week_done = current_week_counts.get(habit.id, 0)
+        weeks = []
+        for week in month_weeks:
+            cells = []
+            for current_day in week:
+                in_month = current_day.month == month
+                in_period = in_month and current_day >= start_day and (habit.end_date is None or current_day <= habit.end_date)
+                log = habit_log_map.get(current_day) if in_period else None
+                cells.append({"day": current_day, "in_month": in_month, "in_period": in_period,
+                              "done": bool(log and log.status == "done")})
+            weeks.append(cells)
+        done_count = sum(1 for log in habit_log_map.values() if log.status == "done")
+        habit_cards.append({"habit": habit, "weeks": weeks, "done_count": done_count, "week_done": week_done,
+                            "start_day": start_day})
+    return render_template("habits.html", habit_cards=habit_cards, day=today,
+                           year=year, month=month, first_day=first_day,
+                           previous_month=previous_month, next_month=next_month,
+                           palette=palette, month_weeks=month_weeks)
 
 @app.post("/habits/<int:habit_id>/log")
 @login_required
@@ -298,21 +333,33 @@ def habit_log(habit_id):
     except ValueError:
         abort(400)
     status = request.form.get("status")
-    if status not in {"done", "missed"}:
+    if status not in {"done", "missed", "clear"}:
+        abort(400)
+    start_day = habit.start_date or (habit.created_at.date() if habit.created_at else day)
+    if day < start_day or (habit.end_date and day > habit.end_date):
         abort(400)
     reason = request.form.get("reason", "").strip()
     if status == "missed" and not reason:
         flash("Add a short, honest reason when marking a habit missed.", "error")
-        return redirect(url_for("habits", day=day.isoformat()))
+        return redirect(url_for("habits", year=day.year, month=day.month))
     log = HabitLog.query.filter_by(user_id=current_user.id, habit_id=habit.id, day=day).first()
+    if status == "clear":
+        if log:
+            db.session.delete(log)
+        db.session.commit()
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return jsonify(done=False)
+        return redirect(url_for("habits", year=day.year, month=day.month))
     if log:
         log.status, log.reason, log.updated_at = status, reason, utcnow_naive()
     else:
         db.session.add(HabitLog(user_id=current_user.id, habit_id=habit.id, day=day,
                                 status=status, reason=reason))
     db.session.commit()
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify(done=status == "done")
     flash("Your habit record has been saved.", "success")
-    return redirect(url_for("habits", day=day.isoformat()))
+    return redirect(url_for("habits", year=day.year, month=day.month))
 
 @app.post("/habits/<int:habit_id>/archive")
 @login_required
@@ -630,6 +677,18 @@ def not_found(error):
 
 with app.app_context():
     db.create_all()
+    habit_columns = {column["name"] for column in inspect(db.engine).get_columns("habit")}
+    with db.engine.begin() as connection:
+        if "start_date" not in habit_columns:
+            connection.execute(text("ALTER TABLE habit ADD COLUMN start_date DATE"))
+        if "end_date" not in habit_columns:
+            connection.execute(text("ALTER TABLE habit ADD COLUMN end_date DATE"))
+        if "weekly_target" not in habit_columns:
+            connection.execute(text("ALTER TABLE habit ADD COLUMN weekly_target INTEGER NOT NULL DEFAULT 7"))
+            connection.execute(text("UPDATE habit SET weekly_target = CASE schedule WHEN 'weekdays' THEN 5 WHEN 'weekly' THEN 3 ELSE 7 END"))
+        if "color" not in habit_columns:
+            connection.execute(text("ALTER TABLE habit ADD COLUMN color VARCHAR(16) NOT NULL DEFAULT '#e69cba'"))
+        connection.execute(text("UPDATE habit SET start_date = date(created_at) WHERE start_date IS NULL"))
     task_columns = {column["name"] for column in inspect(db.engine).get_columns("task")}
     if "position" not in task_columns:
         with db.engine.begin() as connection:

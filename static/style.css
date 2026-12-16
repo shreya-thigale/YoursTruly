@@ -897,3 +897,90 @@ html[data-theme="dark"] .task-list-items .task-drag-handle{color:#a398ac}
 @media(max-width:650px){.task-edit-form{grid-template-columns:1fr 1fr;margin-left:12px}.task-edit-actions{grid-column:1/-1;justify-content:flex-end}}
 @media(max-width:450px){.task-list-items .task-manage{gap:8px;padding:11px 8px}.task-list-items .task-edit-toggle{padding:6px 8px}.task-edit-form{grid-template-columns:1fr}.task-edit-actions{grid-column:auto}}
 .task-list-items .task-list-item.is-dragging .task-manage{opacity:.45;background:color-mix(in srgb,var(--purple) 12%,var(--paper))}
+
+/* Colorful, per-habit month grids. */
+.habit-tracker-page{width:min(100%,1080px);margin:0 auto}
+.habit-page-heading h1{font-size:clamp(36px,5vw,54px)}
+.habit-month-panel{padding:23px;background:color-mix(in srgb,var(--paper) 90%,var(--paper2));border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.habit-month-heading{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:14px;text-align:center;margin-bottom:22px}
+.habit-month-heading h2{margin:5px 0 0;font-size:29px}
+.habit-month-heading .month-arrow{justify-self:center}
+.habit-grid-collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.habit-grid-card{min-width:0;padding:16px;background:color-mix(in srgb,white 72%,var(--paper2));border:1px solid color-mix(in srgb,var(--habit-color) 48%,var(--line));border-radius:14px;box-shadow:0 5px 16px color-mix(in srgb,var(--ink) 5%,transparent)}
+.habit-grid-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:47px}
+.habit-card-title-wrap{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.habit-color-mark{width:10px;height:32px;flex:none;border-radius:8px;background:var(--habit-color);box-shadow:0 3px 7px color-mix(in srgb,var(--habit-color) 36%,transparent)}
+.habit-grid-card-head h3{margin:1px 0 4px;font:600 15px Fraunces,serif;overflow-wrap:anywhere}
+.habit-grid-card-head p{margin:0;color:var(--muted);font-size:9px;line-height:1.45}
+.habit-grid-card-head p span{color:var(--habit-color);padding:0 2px}
+.habit-archive{width:27px;height:27px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
+.habit-archive:hover{background:color-mix(in srgb,var(--pink) 14%,white);color:var(--pink)}
+.habit-grid-stats{display:flex;justify-content:space-between;gap:6px;margin:13px 0 7px;color:var(--muted);font-size:9px}
+.habit-mini-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:center}
+.habit-mini-calendar form{display:contents}
+.habit-weekday{display:grid;place-items:center;height:20px;color:var(--muted);font-size:9px;font-weight:700}
+.habit-day,.habit-day-spacer{display:grid;place-items:center;width:100%;aspect-ratio:1;min-width:0;border-radius:6px}
+.habit-day{padding:0;border:1px solid color-mix(in srgb,var(--line) 82%,transparent);background:color-mix(in srgb,var(--paper) 76%,white);color:var(--ink);font:500 10px 'DM Sans',sans-serif;cursor:pointer;transition:transform .14s ease,background .14s ease,border-color .14s ease,box-shadow .14s ease}
+.habit-day:hover:not(:disabled){transform:scale(1.08);border-color:var(--habit-color);box-shadow:0 2px 8px color-mix(in srgb,var(--habit-color) 25%,transparent);z-index:1}
+.habit-day.is-done{background:var(--habit-color);border-color:var(--habit-color);color:#382b38;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff45}
+.habit-day.is-today{outline:2px solid color-mix(in srgb,var(--blue) 70%,white);outline-offset:1px}
+.habit-day.is-outside{border-color:transparent;background:transparent;color:#b6aeb5}
+.habit-day:disabled{cursor:wait;opacity:.65}
+.habit-grid-footer{display:flex;align-items:center;gap:6px;margin-top:11px;color:var(--muted);font-size:9px}
+.habit-legend-swatch{width:10px;height:10px;border-radius:3px;background:var(--habit-color)}
+.habit-empty-state{padding:45px 20px;text-align:center;border:1px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--paper2) 45%,white)}
+.habit-empty-flower{color:var(--pink);font-size:31px}
+.habit-empty-state h3{margin:8px 0;font:20px Fraunces,serif}
+.habit-empty-state p{max-width:420px;margin:0 auto;color:var(--muted);font-size:12px;line-height:1.6}
+.habit-create-panel{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr);gap:25px;margin-top:18px;padding:23px;background:linear-gradient(135deg,color-mix(in srgb,var(--pink2) 34%,white),color-mix(in srgb,var(--paper2) 78%,white));border:1px solid color-mix(in srgb,var(--pink) 26%,var(--line));border-radius:17px;box-shadow:var(--shadow)}
+.habit-create-intro h2{margin:7px 0 8px;font:25px Fraunces,serif}
+.habit-create-intro p{max-width:260px;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.habit-create-form{display:grid;grid-template-columns:1fr 1fr;gap:13px;align-content:start}
+.habit-create-form>label,.habit-period-fields label{display:grid;gap:6px;color:var(--ink);font-size:10px;font-weight:700}
+.habit-create-form .habit-name-field,.habit-period-fields,.habit-color-picker{grid-column:1/-1}
+.habit-create-form .field{min-width:0;padding:10px 11px;font-size:11px}
+.habit-create-form label span{color:var(--muted);font-weight:400}
+.habit-period-fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.habit-color-picker{display:flex;align-items:center;gap:9px;min-width:0;margin:0;padding:0;border:0}
+.habit-color-picker legend{float:left;margin:0 12px 0 0;padding:0;color:var(--ink);font-size:10px;font-weight:700}
+.habit-color-choice{position:relative;width:25px;height:25px;cursor:pointer}
+.habit-color-choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.habit-color-choice span{display:block;width:100%;height:100%;border:2px solid white;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px var(--line);transition:transform .15s ease,box-shadow .15s ease}
+.habit-color-choice input:checked+span{transform:scale(1.12);box-shadow:0 0 0 2px var(--ink)}
+.habit-color-choice input:focus-visible+span{outline:2px solid var(--blue);outline-offset:3px}
+.habit-create-submit{justify-self:start;padding:10px 17px;font-size:11px}
+html[data-theme="dark"] .habit-month-panel{background:#171717;border-color:#383838}
+html[data-theme="dark"] .habit-grid-card{background:#202020;border-color:color-mix(in srgb,var(--habit-color) 44%,#383838);box-shadow:0 6px 16px #0003}
+html[data-theme="dark"] .habit-grid-card-head h3,html[data-theme="dark"] .habit-create-intro h2{color:#f0eaf1}
+html[data-theme="dark"] .habit-day{background:#171717;border-color:#3b3b3b;color:#eee}
+html[data-theme="dark"] .habit-day.is-done{background:var(--habit-color);border-color:var(--habit-color);color:#302530}
+html[data-theme="dark"] .habit-day.is-outside{background:transparent;border-color:transparent;color:#666}
+html[data-theme="dark"] .habit-create-panel{background:linear-gradient(135deg,#29212b,#24212a);border-color:#463947}
+html[data-theme="dark"] .habit-empty-state{background:#1d1d1d;border-color:#444}
+html[data-theme="dark"] .habit-empty-state h3{color:#eee}
+html[data-theme="dark"] .habit-color-choice span{border-color:#202020}
+@media(max-width:980px){.habit-grid-collection{grid-template-columns:repeat(2,minmax(0,1fr))}.habit-create-panel{grid-template-columns:1fr}.habit-create-intro p{max-width:500px}}
+@media(max-width:620px){.habit-month-panel{padding:15px}.habit-month-heading{margin-bottom:15px}.habit-month-heading h2{font-size:24px}.habit-grid-collection{grid-template-columns:1fr;gap:11px}.habit-grid-card{padding:14px}.habit-mini-calendar{gap:5px}.habit-day{font-size:11px}.habit-create-panel{padding:17px;gap:17px}.habit-create-form{grid-template-columns:1fr}.habit-create-form .habit-name-field,.habit-period-fields,.habit-color-picker{grid-column:1}.habit-period-fields{grid-template-columns:1fr 1fr}.habit-color-picker{gap:8px}.habit-color-picker legend{margin-right:3px}.habit-create-submit{justify-self:stretch}}
+@media(max-width:380px){.habit-period-fields{grid-template-columns:1fr}.habit-month-heading{grid-template-columns:34px 1fr 34px;gap:7px}.habit-month-heading .month-arrow{width:32px;height:32px}.habit-grid-card-head h3{font-size:14px}}
+
+/* Keep the month calendar inside narrow screens rather than forcing sideways scrolling. */
+@media(max-width:700px){
+  .calendar-shell{overflow:visible;padding:clamp(8px,2.8vw,17px)}
+  .calendar-grid{width:100%;min-width:0}
+  .weekday{padding:9px 1px;font-size:clamp(7px,1.7vw,9px)}
+  .calendar-day:not(.selected){min-width:0;min-height:clamp(76px,20vw,126px);padding:clamp(3px,1.1vw,7px);gap:3px}
+  .calendar-day .day-number{font-size:clamp(12px,3vw,16px)}
+  .calendar-preview{gap:2px;margin-top:4px}
+  .preview-line{gap:2px;font-size:clamp(6px,1.55vw,8px);line-height:1.2}
+  .preview-line span{-webkit-line-clamp:1}
+  .preview-line i{font-size:8px}
+  .calendar-day.selected{width:min(600px,94vw);max-height:88vh;overflow:auto}
+}
+@media(max-width:420px){
+  .calendar-heading h2{font-size:24px}
+  .calendar-day:not(.selected){min-height:70px}
+  .calendar-day:not(.selected) .preview-line:nth-of-type(n+3){display:none}
+  .calendar-day.selected .zoom-date-full{font-size:13px}
+  .calendar-day.selected .expanded-add-task{grid-template-columns:minmax(0,1fr) auto}
+  .calendar-day.selected .expanded-add-task .button{grid-column:auto}
+}

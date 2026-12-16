@@ -15,7 +15,7 @@
   {% if current_user.is_authenticated %}
   <nav class="topnav">
     <a href="{{ url_for('dashboard') }}">My space</a><a href="{{ url_for('study') }}">Timer</a><a href="{{ url_for('calendar') }}">Calendar</a>
-    <a href="{{ url_for('goals') }}">Goals</a>
+    <a href="{{ url_for('habits') }}">Habit tracker</a>
     <span class="nav-user">{{ current_user.name.split()[0] }}</span>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">☾</span><span class="theme-toggle-label">Dark</span></button>
     <a href="{{ url_for('logout') }}" class="signout">Sign out</a>

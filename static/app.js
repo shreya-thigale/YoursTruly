@@ -132,6 +132,59 @@ document.querySelectorAll("[data-delete-session]").forEach(form => {
   });
 });
 
+document.querySelectorAll("[data-habit-toggle]").forEach(form => {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector("[data-habit-day]");
+    const status = form.elements.status;
+    if (!button || !status || button.disabled) return;
+    const wasDone = button.dataset.done === "true";
+    const setDone = done => {
+      const priorState = button.dataset.done === "true";
+      if (priorState !== done) {
+        const habitCard = form.closest(".habit-grid-card");
+        const monthCount = habitCard?.querySelector("[data-habit-count]");
+        if (monthCount) monthCount.textContent = String(Math.max(0, Number(monthCount.textContent) + (done ? 1 : -1)));
+        const dayValue = form.elements.day?.value;
+        if (dayValue) {
+          const [year, month, day] = dayValue.split("-").map(Number);
+          const loggedDate = new Date(year, month - 1, day);
+          const now = new Date();
+          now.setHours(0, 0, 0, 0);
+          const weekStart = new Date(now);
+          weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+          if (loggedDate >= weekStart && loggedDate <= now) {
+            const weekCount = habitCard?.querySelector("[data-habit-week-count]");
+            if (weekCount) weekCount.textContent = String(Math.max(0, Number(weekCount.textContent) + (done ? 1 : -1)));
+          }
+        }
+      }
+      button.dataset.done = String(done);
+      button.classList.toggle("is-done", done);
+      button.setAttribute("aria-pressed", String(done));
+      button.setAttribute("aria-label", button.getAttribute("aria-label").replace(/completed, click to clear|not completed, click to mark complete/, done ? "completed, click to clear" : "not completed, click to mark complete"));
+      status.value = done ? "done" : "clear";
+    };
+    setDone(!wasDone);
+    button.disabled = true;
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" },
+        body: new FormData(form)
+      });
+      if (!response.ok) throw new Error("Habit could not be updated");
+      const result = await response.json();
+      setDone(result.done);
+    } catch (error) {
+      setDone(wasDone);
+      window.alert("Your habit check-in could not be saved. Please try again.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+
 document.querySelectorAll(".calendar-day[data-calendar-day-url]").forEach(day => {
   day.addEventListener("click", event => {
     if (event.target.closest("a, button, form, details, summary, input, select, textarea, label")) return;
