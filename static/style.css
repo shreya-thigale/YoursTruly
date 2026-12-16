@@ -741,6 +741,8 @@ html[data-theme="dark"] .calendar-day.selected .calendar-date-head{background:#1
 html[data-theme="dark"] .calendar-day.selected .zoom-date-full{color:#eee}
 @media(max-width:700px){.calendar-day.selected{width:min(560px,94vw);max-height:88vh;padding:17px}.calendar-day.selected .expanded-day-content{grid-template-columns:1fr}.calendar-day.selected .expanded-side{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-day.selected .calendar-date-head{top:-17px}}
 @media(max-width:480px){.calendar-day.selected .expanded-side{grid-template-columns:1fr}.calendar-day.selected .expanded-add-task{grid-template-columns:1fr 125px}.calendar-day.selected .expanded-add-task .button{grid-column:1/-1}.calendar-day.selected .zoom-date-full{font-size:15px}}
+.calendar-day:not(.selected){cursor:pointer}
+.calendar-day:not(.selected) .calendar-preview{pointer-events:none}
 html[data-theme="dark"] .month-arrow{color:#ddd;border-color:#484848}
 html[data-theme="dark"] .journal-field{background:repeating-linear-gradient(#151515,#151515 31px,#292929 32px);color:#f1f1f1}
 html[data-theme="dark"] .stats-grid .stat-card span{color:#ccc}

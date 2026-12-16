@@ -546,10 +546,12 @@ def calendar():
     prev_month = date(year - (month == 1), 12 if month == 1 else month - 1, 1)
     start = first - timedelta(days=(first.weekday() + 1) % 7)
     cells = [start + timedelta(days=i) for i in range(42)]
-    try:
-        selected = None if request.args.get("closed") == "1" else date.fromisoformat(request.args.get("day", today.isoformat()))
-    except ValueError:
-        selected = today
+    selected = None
+    if request.args.get("closed") != "1" and request.args.get("day"):
+        try:
+            selected = date.fromisoformat(request.args["day"])
+        except ValueError:
+            selected = None
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         if title:

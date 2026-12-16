@@ -131,3 +131,10 @@ document.querySelectorAll("[data-delete-session]").forEach(form => {
     if (!window.confirm("Delete this focus session from your history?")) event.preventDefault();
   });
 });
+
+document.querySelectorAll(".calendar-day[data-calendar-day-url]").forEach(day => {
+  day.addEventListener("click", event => {
+    if (event.target.closest("a, button, form, details, summary, input, select, textarea, label")) return;
+    window.location.assign(day.dataset.calendarDayUrl);
+  });
+});
