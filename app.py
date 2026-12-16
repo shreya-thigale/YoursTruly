@@ -358,6 +358,35 @@ def habit_archive(habit_id):
     db.session.commit()
     return redirect(url_for("habits"))
 
+@app.post("/habits/<int:habit_id>/edit")
+@login_required
+def habit_update(habit_id):
+    habit = owned(Habit, habit_id)
+    title = request.form.get("title", "").strip()
+    color = request.form.get("color", "")
+    try:
+        start_date = date.fromisoformat(request.form.get("start_date", ""))
+        end_value = request.form.get("end_date", "").strip()
+        end_date = date.fromisoformat(end_value) if end_value else None
+        year = int(request.form.get("year", date.today().year))
+        month = int(request.form.get("month", date.today().month))
+        date(year, month, 1)
+    except (TypeError, ValueError):
+        flash("Enter valid dates for this habit.", "error")
+        return redirect(url_for("habits"))
+    if not title or len(title) > 120 or (end_date and end_date < start_date) or color not in {
+        "#edaa80", "#e68c8f", "#e69cba", "#b29ad5", "#8eacd6", "#79b8ae", "#d4bd69"
+    }:
+        flash("Check the habit name, dates, and color.", "error")
+    else:
+        habit.title = title
+        habit.start_date = start_date
+        habit.end_date = end_date
+        habit.color = color
+        db.session.commit()
+        flash("Habit updated.", "success")
+    return redirect(url_for("habits", year=year, month=month))
+
 @app.post("/habit-logs/<int:log_id>/edit")
 @login_required
 def habit_log_edit(log_id):

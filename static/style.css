@@ -985,7 +985,7 @@ html[data-theme="dark"] .habit-color-choice span{border-color:#202020}
   .calendar-day.selected .expanded-add-task .button{grid-column:auto}
 }
 
-/* Make a solo habit feel like a featured, shareable calendar. */
+/* Make a solo habit feel like a featured monthly calendar. */
 .habit-month-heading>div .eyebrow{display:none}
 .habit-month-heading h2{font:600 32px Fraunces,serif;letter-spacing:-.4px}
 .habit-grid-collection:has(>.habit-grid-card:only-child){grid-template-columns:minmax(0,880px);justify-content:center}
@@ -998,10 +998,52 @@ html[data-theme="dark"] .habit-color-choice span{border-color:#202020}
 .habit-grid-card:only-child .habit-day{font-size:16px;border-radius:10px}
 .habit-grid-card:only-child .habit-grid-footer{margin-top:15px;font-size:10px}
 .habit-card-actions{display:flex;align-items:center;gap:7px;flex:none}
-.habit-share-button{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid color-mix(in srgb,var(--habit-color) 45%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--habit-color) 16%,white);color:var(--ink);font:600 10px 'DM Sans',sans-serif;cursor:pointer;transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
-.habit-share-button:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--habit-color) 28%,white);box-shadow:0 4px 10px color-mix(in srgb,var(--habit-color) 18%,transparent)}
-.habit-share-button:disabled{opacity:.65;cursor:wait;transform:none}
 .habit-grid-month-label{color:var(--muted);font-weight:600}
-html[data-theme="dark"] .habit-share-button{background:color-mix(in srgb,var(--habit-color) 22%,#202020);border-color:color-mix(in srgb,var(--habit-color) 48%,#404040);color:#eee}
-html[data-theme="dark"] .habit-share-button:hover{background:color-mix(in srgb,var(--habit-color) 34%,#202020)}
 @media(max-width:620px){.habit-month-heading h2{font-size:26px}.habit-grid-card:only-child{padding:16px 13px}.habit-grid-card:only-child .habit-mini-calendar{gap:5px}.habit-grid-card:only-child .habit-weekday{height:25px;font-size:9px}.habit-grid-card:only-child .habit-day{font-size:13px;border-radius:7px}}
+
+/* Calendar entries use clear labels and titles instead of decorative symbols. */
+.preview-kind{flex:none;min-width:34px;padding:2px 4px;border-radius:4px;background:color-mix(in srgb,var(--purple) 12%,white);color:var(--blue);font-size:7px;font-weight:700;letter-spacing:.35px;text-align:center}
+.preview-done .preview-kind{background:color-mix(in srgb,var(--pink) 16%,white);color:#986079}
+.preview-focus .preview-kind{background:color-mix(in srgb,var(--blue) 13%,white)}
+.preview-habit .preview-kind{background:color-mix(in srgb,var(--orange) 13%,white)}
+.compact-entry{flex-wrap:wrap;align-items:flex-start}
+.compact-entry-type{display:grid;place-items:center;flex:none;width:48px;min-height:22px;padding:3px 5px;border-radius:6px;background:color-mix(in srgb,var(--purple) 12%,white);color:var(--blue);font-size:8px;font-weight:700;letter-spacing:.7px}
+.compact-entry-type.habit-type{background:color-mix(in srgb,var(--pink) 15%,white);color:#986079}
+.compact-entry-type.focus-type{background:color-mix(in srgb,var(--blue) 12%,white);color:var(--blue)}
+.habit-log-edit{margin-left:auto;flex:none}
+.habit-log-edit summary{display:inline-flex;align-items:center;min-height:27px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--blue);font:600 9px 'DM Sans',sans-serif;list-style:none;cursor:pointer}
+.habit-log-edit summary::-webkit-details-marker{display:none}
+.habit-log-edit summary:hover,.habit-log-edit[open] summary{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 9%,white)}
+.compact-entry:has(.habit-log-edit[open]) .habit-log-edit{flex:1 0 100%;margin:7px 0 0}
+.calendar-day.selected .habit-log-edit[open]{position:static;width:100%;margin:7px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
+.habit-log-edit-form{display:grid;grid-template-columns:minmax(90px,.65fr) minmax(0,1fr) auto;gap:9px;align-items:end;margin-top:7px;padding:11px;background:color-mix(in srgb,var(--pink2) 23%,var(--paper));border:1px solid color-mix(in srgb,var(--pink) 20%,var(--line));border-radius:9px}
+.habit-log-edit-form label{display:grid;gap:5px;color:var(--muted);font-size:9px;font-weight:700}
+.habit-log-edit-form .field{min-width:0;padding:8px;font-size:10px}
+html[data-theme="dark"] .preview-kind,html[data-theme="dark"] .compact-entry-type{background:#2a2532;color:#d4c4e8}
+html[data-theme="dark"] .preview-done .preview-kind,html[data-theme="dark"] .compact-entry-type.habit-type{background:#35272e;color:#e7b4c8}
+html[data-theme="dark"] .habit-log-edit summary{background:#191919;border-color:#3b3b3b;color:#d5c6eb}
+html[data-theme="dark"] .habit-log-edit summary:hover,html[data-theme="dark"] .habit-log-edit[open] summary{background:#292333;border-color:#62516f}
+html[data-theme="dark"] .habit-log-edit-form{background:#211d25;border-color:#453642}
+@media(max-width:520px){.compact-entry-type{width:43px}.habit-log-edit-form{grid-template-columns:1fr 1fr}.habit-log-edit-form .button{grid-column:1/-1;justify-self:end}}
+
+/* Existing habits can be renamed, rescheduled, and recolored inline. */
+.habit-grid-card>.habit-edit-details{position:relative;margin:11px 0 8px;text-align:right}
+.habit-edit-details>summary{display:inline-flex;align-items:center;min-height:29px;padding:6px 11px;border:1px solid color-mix(in srgb,var(--habit-color) 42%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--habit-color) 13%,white);color:var(--ink);font-size:9px;font-weight:700;list-style:none;cursor:pointer}
+.habit-edit-details>summary::-webkit-details-marker{display:none}
+.habit-edit-details>summary:hover,.habit-edit-details[open]>summary{background:color-mix(in srgb,var(--habit-color) 24%,white);border-color:var(--habit-color)}
+.habit-edit-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:end;margin-top:10px;padding:15px;text-align:left;background:color-mix(in srgb,var(--paper2) 65%,white);border:1px solid color-mix(in srgb,var(--habit-color) 28%,var(--line));border-radius:11px}
+.habit-edit-form>label{display:grid;gap:6px;font-size:10px;font-weight:700;color:var(--ink)}
+.habit-edit-form .field{min-width:0;padding:9px;font-size:10px}
+.habit-edit-form .habit-period-fields,.habit-edit-form .habit-color-picker{grid-column:1/-1}
+.habit-edit-form .button{justify-self:start}
+html[data-theme="dark"] .habit-edit-details>summary{background:color-mix(in srgb,var(--habit-color) 20%,#202020);border-color:color-mix(in srgb,var(--habit-color) 48%,#444);color:#eee}
+html[data-theme="dark"] .habit-edit-details>summary:hover,html[data-theme="dark"] .habit-edit-details[open]>summary{background:color-mix(in srgb,var(--habit-color) 30%,#202020)}
+html[data-theme="dark"] .habit-edit-form{background:#1c1b20;border-color:color-mix(in srgb,var(--habit-color) 36%,#3b3b3b)}
+@media(max-width:520px){.habit-edit-form{grid-template-columns:1fr}.habit-edit-form .habit-period-fields,.habit-edit-form .habit-color-picker{grid-column:1}}
+
+/* Soft pink and lavender checks fit the YoursTruly palette. */
+.check-circle,.entry-check{border-radius:9px;border-color:color-mix(in srgb,var(--pink) 36%,var(--purple));background:color-mix(in srgb,var(--paper) 80%,white);color:transparent}
+.check-circle.is-checked,.entry-check.is-checked{background:linear-gradient(145deg,var(--pink),var(--purple));border-color:transparent;color:#fffaf7;box-shadow:0 3px 8px color-mix(in srgb,var(--pink) 30%,transparent)}
+.expanded-entry .entry-check{border-radius:9px}
+html[data-theme="dark"] .check-circle,html[data-theme="dark"] .entry-check{background:#201d23;border-color:#aa83a1;color:transparent}
+html[data-theme="dark"] .check-circle.is-checked,html[data-theme="dark"] .entry-check.is-checked{background:linear-gradient(145deg,#db8eae,#a994d3);border-color:transparent;color:#241c29;box-shadow:0 3px 10px #d59bb533}

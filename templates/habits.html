@@ -28,12 +28,19 @@
             <span class="habit-color-mark" aria-hidden="true"></span>
             <div><h3>{{ habit.title }}</h3><p>{{ card.start_day.strftime('%b %-d, %Y') }}{% if habit.end_date %} – {{ habit.end_date.strftime('%b %-d, %Y') }}{% else %} – Ongoing{% endif %}</p></div>
           </div>
-          <div class="habit-card-actions"><button class="habit-share-button" type="button" data-share-habit aria-label="Share {{ habit.title }} tracker">↗ <span>Share</span></button>
-            <form method="post" action="{{ url_for('habit_archive', habit_id=habit.id) }}" onsubmit="return confirm('Remove this habit from your tracker?')">
-              <button class="habit-archive" type="submit" aria-label="Remove {{ habit.title }} from tracker" title="Remove habit">×</button>
-            </form>
-          </div>
+          <form method="post" action="{{ url_for('habit_archive', habit_id=habit.id) }}" onsubmit="return confirm('Remove this habit from your tracker?')">
+            <button class="habit-archive" type="submit" aria-label="Remove {{ habit.title }} from tracker" title="Remove habit">×</button>
+          </form>
         </header>
+        <details class="habit-edit-details"><summary>Edit habit</summary>
+          <form method="post" action="{{ url_for('habit_update', habit_id=habit.id) }}" class="habit-edit-form">
+            <input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="month" value="{{ month }}">
+            <label>Habit name<input class="field" name="title" maxlength="120" required value="{{ habit.title }}"></label>
+            <div class="habit-period-fields"><label>Start date<input class="field" type="date" name="start_date" required value="{{ card.start_day.isoformat() }}"></label><label>End date <span>(optional)</span><input class="field" type="date" name="end_date" value="{{ habit.end_date.isoformat() if habit.end_date else '' }}"></label></div>
+            <fieldset class="habit-color-picker"><legend>Change color</legend>{% for color in palette %}<label class="habit-color-choice" title="Choose {{ color }}"><input type="radio" name="color" value="{{ color }}" {{ 'checked' if habit.color == color else '' }}><span style="--swatch:{{ color }}"></span></label>{% endfor %}</fieldset>
+            <button class="button small">Save habit</button>
+          </form>
+        </details>
         <div class="habit-grid-stats"><span><b data-habit-count>{{ card.done_count }}</b> days completed</span><span class="habit-grid-month-label">{{ first_day.strftime('%B %Y') }}</span></div>
         <div class="habit-mini-calendar" role="grid" aria-label="{{ habit.title }} for {{ first_day.strftime('%B %Y') }}">
           {% for weekday in ['M','T','W','T','F','S','S'] %}<span class="habit-weekday" role="columnheader">{{ weekday }}</span>{% endfor %}
@@ -44,9 +51,9 @@
               <form method="post" action="{{ url_for('habit_log', habit_id=habit.id) }}" data-habit-toggle>
                 <input type="hidden" name="day" value="{{ cell.day.isoformat() }}">
                 <input type="hidden" name="status" value="{{ 'clear' if cell.done else 'done' }}">
-                <button class="habit-day {{ 'is-done' if cell.done else '' }} {{ 'is-today' if cell.day == day else '' }}" type="submit" data-habit-day data-date="{{ cell.day.isoformat() }}" data-trackable="true" data-done="{{ 'true' if cell.done else 'false' }}" aria-pressed="{{ 'true' if cell.done else 'false' }}" aria-label="{{ habit.title }} · {{ cell.day.strftime('%A, %B %-d') }} · {{ 'completed, click to clear' if cell.done else 'not completed, click to mark complete' }}">{{ cell.day.day }}</button>
+                <button class="habit-day {{ 'is-done' if cell.done else '' }} {{ 'is-today' if cell.day == day else '' }}" type="submit" data-habit-day data-done="{{ 'true' if cell.done else 'false' }}" aria-pressed="{{ 'true' if cell.done else 'false' }}" aria-label="{{ habit.title }} · {{ cell.day.strftime('%A, %B %-d') }} · {{ 'completed, click to clear' if cell.done else 'not completed, click to mark complete' }}">{{ cell.day.day }}</button>
               </form>
-              {% else %}<span class="habit-day is-outside" data-date="{{ cell.day.isoformat() }}" data-trackable="false" aria-disabled="true">{{ cell.day.day if cell.in_month else '' }}</span>{% endif %}
+              {% else %}<span class="habit-day is-outside" aria-disabled="true">{{ cell.day.day if cell.in_month else '' }}</span>{% endif %}
             {% endfor %}
           {% endfor %}
         </div>
@@ -60,7 +67,7 @@
   </section>
 
   <section class="habit-create-panel">
-    <div class="habit-create-intro"><span class="eyebrow">PLANT A NEW HABIT</span><h2>What would you like to grow?</h2><p>Set a start date, optional end date, and a weekly rhythm that feels doable.</p></div>
+    <div class="habit-create-intro"><span class="eyebrow">PLANT A NEW HABIT</span><h2>What would you like to grow?</h2><p>Choose the dates you want this habit to appear in your tracker.</p></div>
     <form method="post" class="habit-create-form">
       <label class="habit-name-field">Habit name<input class="field" name="title" maxlength="120" required placeholder="e.g. Read for 20 minutes"></label>
       <div class="habit-period-fields">
