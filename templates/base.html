@@ -4,14 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}YoursTruly{% endblock %} · YoursTruly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='botanical.css') }}">
 </head>
 <body>
 <div class="paper-noise"></div>
 <header class="topbar">
-  <a class="brand" href="{{ url_for('index') }}" aria-label="YoursTruly home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M19.5 32C19 20 25 11 34 8c1 10-3 19-14.5 24Z"/><path d="M19 31C18.5 20 12 13 5.5 11 5 21 10 28 19 31Z"/><path d="M19 33V21"/></svg></span><span class="brand-wordmark">YoursTruly</span></a>
+  <a class="brand" href="{{ url_for('index') }}" aria-label="YoursTruly home"><span class="brand-mark" aria-hidden="true">✿</span><span class="brand-wordmark">YoursTruly<span class="brand-dot">.</span></span></a>
   {% if current_user.is_authenticated %}
   <nav class="topnav">
     <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">My space</a>
@@ -20,7 +20,7 @@
     <a class="{{ 'active' if request.endpoint == 'tasks' else '' }}" href="{{ url_for('tasks') }}">To-do list</a>
     <a class="{{ 'active' if request.endpoint in ['habits', 'goals'] else '' }}" href="{{ url_for('habits') }}">Habit tracker</a>
     <span class="nav-user">{{ current_user.name.split()[0] }}</span>
-    <a href="{{ url_for('logout') }}" class="signout">Sign out</a>
+    <a href="{{ url_for('logout') }}" class="signout">Sign out <span aria-hidden="true">↗</span></a>
   </nav>
   {% else %}
   <nav class="topnav"><a href="{{ url_for('login') }}">Sign in</a><a class="button small" href="{{ url_for('register') }}">Create account ↗</a></nav>
@@ -32,6 +32,6 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer class="footer">Made for the little things that add up. <span>✦ YoursTruly</span></footer>
+<footer class="footer"><span class="footer-note">A little progress, made with care.</span><span class="footer-byline">Made by YoursTruly · <a href="https://x.com/shreyathigale" target="_blank" rel="noopener noreferrer">Shreya Thigale</a> <span class="footer-handle">@shreyathigale</span></span><a class="footer-coffee" href="https://buymeacoffee.com/shreyathigale" target="_blank" rel="noopener noreferrer">Enjoying YoursTruly? Buy me a coffee ↗</a></footer>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body></html>
