@@ -10,11 +10,17 @@
   <a class="text-link" href="{{ url_for('calendar') }}">Open calendar ↗</a>
 </div>
 <div class="two-col">
-  <section class="panel">
-    <span class="eyebrow">YOUR TASKS</span>
-    <h2>Make today count</h2>
+  <section class="panel task-list-panel">
+    <div class="task-list-heading">
+      <div>
+        <span class="eyebrow">YOUR TASKS</span>
+        <h2>Make today count <span class="task-heading-flower">✿</span></h2>
+      </div>
+      <span class="task-count-pill">{{ tasks|length }} {{ 'task' if tasks|length == 1 else 'tasks' }}</span>
+    </div>
+    <div class="task-list-items">
     {% for task in tasks %}
-    <div class="task-manage">
+    <div class="task-manage {{ 'is-done' if task.done else '' }}">
       <form method="post" action="{{ url_for('task_toggle', task_id=task.id) }}" data-task-toggle>
         <button class="check-circle {{ 'is-checked' if task.done else '' }}" aria-label="{{ 'Reopen' if task.done else 'Complete' }} {{ task.title }}" aria-pressed="{{ 'true' if task.done else 'false' }}">{{ '✓' if task.done else '' }}</button>
       </form>
@@ -26,6 +32,7 @@
     {% else %}
     <div class="empty-note">A clear page. Add one thing you want to do.</div>
     {% endfor %}
+    </div>
   </section>
   <section class="panel form-panel">
     <span class="eyebrow">ADD TO YOUR DAY</span>

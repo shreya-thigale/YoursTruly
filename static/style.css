@@ -825,3 +825,31 @@ html[data-theme="dark"] .error{
   color:#d8d8d8!important;
 }
 html[data-theme="dark"] .sticker span{color:#e0e0e0!important}
+
+/* A warm, focused checklist panel that follows the active color theme. */
+.task-list-panel{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--pink) 30%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--paper2) 72%,white),color-mix(in srgb,var(--paper) 92%,var(--pink2)));box-shadow:0 16px 38px color-mix(in srgb,var(--pink) 10%,transparent)}
+.task-list-panel::before{content:"";position:absolute;width:150px;height:150px;right:-70px;top:-75px;border-radius:50%;background:color-mix(in srgb,var(--pink2) 45%,transparent);pointer-events:none}
+.task-list-heading{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid color-mix(in srgb,var(--pink) 20%,var(--line))}
+.task-list-heading h2{margin:7px 0 0;font-size:25px}
+.task-heading-flower{color:var(--pink);font:22px Georgia,serif;vertical-align:2px}
+.task-count-pill{flex:none;padding:7px 10px;border:1px solid color-mix(in srgb,var(--pink) 25%,var(--line));border-radius:20px;background:color-mix(in srgb,var(--pink2) 56%,white);color:var(--ink);font-size:10px;font-weight:700}
+.task-list-items{position:relative;padding-top:7px}
+.task-list-items .task-manage{justify-content:flex-start;gap:13px;margin-top:7px;padding:13px 12px;border:1px solid color-mix(in srgb,var(--line) 78%,transparent);border-radius:11px;background:color-mix(in srgb,white 62%,var(--paper));transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+.task-list-items .task-manage:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--pink) 38%,var(--line));background:color-mix(in srgb,white 82%,var(--pink2));box-shadow:0 5px 14px color-mix(in srgb,var(--ink) 6%,transparent)}
+.task-list-items .task-main{min-width:0;padding:1px 0}
+.task-list-items .task-title{display:block;overflow-wrap:anywhere;font-size:13px;line-height:1.45;font-weight:600}
+.task-list-items .task-manage.is-done{background:color-mix(in srgb,var(--green) 8%,var(--paper));border-color:color-mix(in srgb,var(--green) 24%,var(--line))}
+.task-list-items .task-manage.is-done .task-title{color:var(--muted)}
+.task-list-items .subtle-button{width:30px;height:30px;border-radius:8px;font-size:18px;opacity:.55;transition:background .15s ease,color .15s ease,opacity .15s ease}
+.task-list-items .task-manage:hover .subtle-button{opacity:1}
+.task-list-items .subtle-button:hover{background:color-mix(in srgb,var(--pink2) 65%,white);color:var(--pink)}
+.task-list-items .empty-note{margin-top:14px;border:1px dashed color-mix(in srgb,var(--pink) 30%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--pink2) 20%,white);text-align:center}
+html[data-theme="dark"] .task-list-panel{background:linear-gradient(145deg,#292333,#211e28);border-color:#463c4d;box-shadow:0 16px 38px #0004}
+html[data-theme="dark"] .task-list-panel::before{background:#a47caa18}
+html[data-theme="dark"] .task-count-pill{background:#332a39;border-color:#514357;color:#e9e0ec}
+html[data-theme="dark"] .task-list-heading{border-color:#403644}
+html[data-theme="dark"] .task-list-items .task-manage{background:#211e26;border-color:#39323d}
+html[data-theme="dark"] .task-list-items .task-manage:hover{background:#2a2430;border-color:#66516a}
+html[data-theme="dark"] .task-list-items .task-manage.is-done{background:#202720;border-color:#38453a}
+html[data-theme="dark"] .task-list-items .subtle-button:hover{background:#3a2832;color:#f09ab6}
+@media(max-width:520px){.task-list-panel{padding:19px}.task-list-heading h2{font-size:22px}.task-list-items .task-manage{gap:10px;padding:11px 9px}}
