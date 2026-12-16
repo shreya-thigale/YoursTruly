@@ -271,3 +271,18 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-family:Fraunces,serif;font-weight:600;letter-
   .focus-history{border-radius:16px}
 }
 @media(prefers-reduced-motion:reduce){.focus-orbit.is-running .orbit-flower{animation:none!important}}
+
+/* Timer numerals: editorial serif styling to match YoursTruly */
+.focus-clock{
+  font-family:Fraunces, Georgia, serif;
+  font-size:clamp(42px,7vw,62px);
+  font-weight:500;
+  letter-spacing:-1.8px;
+  line-height:1.12;
+  color:#785565;
+  text-shadow:none;
+  font-variant-numeric:tabular-nums lining-nums;
+  margin:5px 0 8px;
+}
+.focus-clock-label{font-family:'DM Sans',sans-serif;letter-spacing:2px;font-size:10px}
+@media(max-width:600px){.focus-clock{font-size:clamp(38px,10vw,50px);letter-spacing:-1.2px}}
