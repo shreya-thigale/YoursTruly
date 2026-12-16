@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="{{ current_user.theme if current_user.is_authenticated else 'lavender' }}">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}YoursTruly{% endblock %} · YoursTruly</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("yourstruly-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
@@ -14,12 +15,13 @@
   {% if current_user.is_authenticated %}
   <nav class="topnav">
     <a href="{{ url_for('dashboard') }}">My space</a><a href="{{ url_for('study') }}">Timer</a><a href="{{ url_for('calendar') }}">Calendar</a>
-    <a href="{{ url_for('goals') }}">Goals</a><a href="{{ url_for('settings') }}">Settings</a>
-    <a class="nav-user" href="{{ url_for('settings') }}">{{ current_user.name.split()[0] }} ↗</a>
+    <a href="{{ url_for('goals') }}">Goals</a>
+    <span class="nav-user">{{ current_user.name.split()[0] }}</span>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">☾</span><span class="theme-toggle-label">Dark</span></button>
     <a href="{{ url_for('logout') }}" class="signout">Sign out</a>
   </nav>
   {% else %}
-  <nav class="topnav"><a href="{{ url_for('login') }}">Sign in</a><a class="button small" href="{{ url_for('register') }}">Create account ↗</a></nav>
+  <nav class="topnav"><a href="{{ url_for('login') }}">Sign in</a><a class="button small" href="{{ url_for('register') }}">Create account ↗</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">☾</span><span class="theme-toggle-label">Dark</span></button></nav>
   {% endif %}
 </header>
 <main class="page-wrap">
