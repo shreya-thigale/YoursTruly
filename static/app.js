@@ -61,6 +61,18 @@
   [hoursInput, minutesInput].forEach(input => input?.addEventListener("input", updateMode));
   updateMode();
 
+
+  // Convert stored UTC timestamps into each visitor's browser-local timezone.
+  document.querySelectorAll("[data-history-date]").forEach(node => {
+    const timestamp = new Date(node.dataset.historyDate);
+    if (!Number.isNaN(timestamp.getTime())) {
+      node.textContent = new Intl.DateTimeFormat(undefined, {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", hour12: true
+      }).format(timestamp);
+    }
+  });
+
   document.querySelectorAll("[data-history-seconds]").forEach(node => {
     const seconds = Math.max(0, Number(node.dataset.historySeconds || 0));
     const hours = Math.floor(seconds / 3600);
