@@ -257,17 +257,15 @@ def habits():
             start_date = date.fromisoformat(request.form.get("start_date", ""))
             end_value = request.form.get("end_date", "").strip()
             end_date = date.fromisoformat(end_value) if end_value else None
-            weekly_target = int(request.form.get("weekly_target", "7"))
         except (ValueError, TypeError):
-            flash("Choose a valid tracking period and weekly target.", "error")
+            flash("Choose a valid tracking period.", "error")
             return redirect(url_for("habits"))
         color = request.form.get("color", palette[2])
-        if not title or len(title) > 120 or weekly_target not in range(1, 8) or (end_date and end_date < start_date) or color not in palette:
-            flash("Check the habit name, dates, and weekly target.", "error")
+        if not title or len(title) > 120 or (end_date and end_date < start_date) or color not in palette:
+            flash("Check the habit name and tracking dates.", "error")
         else:
-            db.session.add(Habit(user_id=current_user.id, title=title, schedule="weekly",
-                                 start_date=start_date, end_date=end_date,
-                                 weekly_target=weekly_target, color=color))
+            db.session.add(Habit(user_id=current_user.id, title=title, schedule="daily",
+                                 start_date=start_date, end_date=end_date, color=color))
             db.session.commit()
             flash("Habit added to your tracker.", "success")
         return redirect(url_for("habits", year=start_date.year, month=start_date.month))
@@ -290,14 +288,6 @@ def habits():
     habits_list = Habit.query.filter_by(user_id=current_user.id, active=True).order_by(Habit.created_at.asc(), Habit.id.asc()).all()
     logs = HabitLog.query.filter(HabitLog.user_id == current_user.id,
                                  HabitLog.day >= first_day, HabitLog.day <= month_last).all()
-    current_week_start = today - timedelta(days=today.weekday())
-    current_week_logs = HabitLog.query.filter(HabitLog.user_id == current_user.id,
-                                               HabitLog.day >= current_week_start,
-                                               HabitLog.day <= today,
-                                               HabitLog.status == "done").all()
-    current_week_counts = {}
-    for log in current_week_logs:
-        current_week_counts[log.habit_id] = current_week_counts.get(log.habit_id, 0) + 1
     logs_by_habit = {}
     for log in logs:
         logs_by_habit.setdefault(log.habit_id, {})[log.day] = log
@@ -305,7 +295,6 @@ def habits():
     for habit in habits_list:
         start_day = habit.start_date or (habit.created_at.date() if habit.created_at else today)
         habit_log_map = logs_by_habit.get(habit.id, {})
-        week_done = current_week_counts.get(habit.id, 0)
         weeks = []
         for week in month_weeks:
             cells = []
@@ -317,7 +306,7 @@ def habits():
                               "done": bool(log and log.status == "done")})
             weeks.append(cells)
         done_count = sum(1 for log in habit_log_map.values() if log.status == "done")
-        habit_cards.append({"habit": habit, "weeks": weeks, "done_count": done_count, "week_done": week_done,
+        habit_cards.append({"habit": habit, "weeks": weeks, "done_count": done_count,
                             "start_day": start_day})
     return render_template("habits.html", habit_cards=habit_cards, day=today,
                            year=year, month=month, first_day=first_day,

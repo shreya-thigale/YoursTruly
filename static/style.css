@@ -984,3 +984,24 @@ html[data-theme="dark"] .habit-color-choice span{border-color:#202020}
   .calendar-day.selected .expanded-add-task{grid-template-columns:minmax(0,1fr) auto}
   .calendar-day.selected .expanded-add-task .button{grid-column:auto}
 }
+
+/* Make a solo habit feel like a featured, shareable calendar. */
+.habit-month-heading>div .eyebrow{display:none}
+.habit-month-heading h2{font:600 32px Fraunces,serif;letter-spacing:-.4px}
+.habit-grid-collection:has(>.habit-grid-card:only-child){grid-template-columns:minmax(0,880px);justify-content:center}
+.habit-grid-card:only-child{padding:22px 24px}
+.habit-grid-card:only-child .habit-grid-card-head h3{font-size:23px}
+.habit-grid-card:only-child .habit-grid-card-head p{font-size:11px}
+.habit-grid-card:only-child .habit-grid-stats{font-size:11px;margin:18px 0 10px}
+.habit-grid-card:only-child .habit-mini-calendar{gap:8px}
+.habit-grid-card:only-child .habit-weekday{height:30px;font-size:11px;letter-spacing:.8px}
+.habit-grid-card:only-child .habit-day{font-size:16px;border-radius:10px}
+.habit-grid-card:only-child .habit-grid-footer{margin-top:15px;font-size:10px}
+.habit-card-actions{display:flex;align-items:center;gap:7px;flex:none}
+.habit-share-button{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid color-mix(in srgb,var(--habit-color) 45%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--habit-color) 16%,white);color:var(--ink);font:600 10px 'DM Sans',sans-serif;cursor:pointer;transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.habit-share-button:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--habit-color) 28%,white);box-shadow:0 4px 10px color-mix(in srgb,var(--habit-color) 18%,transparent)}
+.habit-share-button:disabled{opacity:.65;cursor:wait;transform:none}
+.habit-grid-month-label{color:var(--muted);font-weight:600}
+html[data-theme="dark"] .habit-share-button{background:color-mix(in srgb,var(--habit-color) 22%,#202020);border-color:color-mix(in srgb,var(--habit-color) 48%,#404040);color:#eee}
+html[data-theme="dark"] .habit-share-button:hover{background:color-mix(in srgb,var(--habit-color) 34%,#202020)}
+@media(max-width:620px){.habit-month-heading h2{font-size:26px}.habit-grid-card:only-child{padding:16px 13px}.habit-grid-card:only-child .habit-mini-calendar{gap:5px}.habit-grid-card:only-child .habit-weekday{height:25px;font-size:9px}.habit-grid-card:only-child .habit-day{font-size:13px;border-radius:7px}}

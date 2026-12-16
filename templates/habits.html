@@ -14,7 +14,7 @@
   <section class="habit-month-panel">
     <div class="habit-month-heading">
       <a class="month-arrow" href="{{ url_for('habits', year=previous_month.year, month=previous_month.month) }}" aria-label="Previous month">←</a>
-      <div><span class="eyebrow">YOUR TRACKING MONTH</span><h2>{{ first_day.strftime('%B %Y') }}</h2></div>
+      <div><h2>{{ first_day.strftime('%B %Y') }}</h2></div>
       <a class="month-arrow" href="{{ url_for('habits', year=next_month.year, month=next_month.month) }}" aria-label="Next month">→</a>
     </div>
 
@@ -26,13 +26,15 @@
         <header class="habit-grid-card-head">
           <div class="habit-card-title-wrap">
             <span class="habit-color-mark" aria-hidden="true"></span>
-            <div><h3>{{ habit.title }}</h3><p>{{ habit.weekly_target }} {{ 'day' if habit.weekly_target == 1 else 'days' }} a week <span>·</span> {{ card.start_day.strftime('%b %-d') }}{% if habit.end_date %} – {{ habit.end_date.strftime('%b %-d, %Y') }}{% else %} – Ongoing{% endif %}</p></div>
+            <div><h3>{{ habit.title }}</h3><p>{{ card.start_day.strftime('%b %-d, %Y') }}{% if habit.end_date %} – {{ habit.end_date.strftime('%b %-d, %Y') }}{% else %} – Ongoing{% endif %}</p></div>
           </div>
-          <form method="post" action="{{ url_for('habit_archive', habit_id=habit.id) }}" onsubmit="return confirm('Remove this habit from your tracker?')">
-            <button class="habit-archive" type="submit" aria-label="Remove {{ habit.title }} from tracker" title="Remove habit">×</button>
-          </form>
+          <div class="habit-card-actions"><button class="habit-share-button" type="button" data-share-habit aria-label="Share {{ habit.title }} tracker">↗ <span>Share</span></button>
+            <form method="post" action="{{ url_for('habit_archive', habit_id=habit.id) }}" onsubmit="return confirm('Remove this habit from your tracker?')">
+              <button class="habit-archive" type="submit" aria-label="Remove {{ habit.title }} from tracker" title="Remove habit">×</button>
+            </form>
+          </div>
         </header>
-        <div class="habit-grid-stats"><span><b data-habit-count>{{ card.done_count }}</b> complete this month</span><span>This week <b data-habit-week-count>{{ card.week_done }}</b> / {{ habit.weekly_target }}</span></div>
+        <div class="habit-grid-stats"><span><b data-habit-count>{{ card.done_count }}</b> days completed</span><span class="habit-grid-month-label">{{ first_day.strftime('%B %Y') }}</span></div>
         <div class="habit-mini-calendar" role="grid" aria-label="{{ habit.title }} for {{ first_day.strftime('%B %Y') }}">
           {% for weekday in ['M','T','W','T','F','S','S'] %}<span class="habit-weekday" role="columnheader">{{ weekday }}</span>{% endfor %}
           {% for week in card.weeks %}
@@ -42,9 +44,9 @@
               <form method="post" action="{{ url_for('habit_log', habit_id=habit.id) }}" data-habit-toggle>
                 <input type="hidden" name="day" value="{{ cell.day.isoformat() }}">
                 <input type="hidden" name="status" value="{{ 'clear' if cell.done else 'done' }}">
-                <button class="habit-day {{ 'is-done' if cell.done else '' }} {{ 'is-today' if cell.day == day else '' }}" type="submit" data-habit-day data-done="{{ 'true' if cell.done else 'false' }}" aria-pressed="{{ 'true' if cell.done else 'false' }}" aria-label="{{ habit.title }} · {{ cell.day.strftime('%A, %B %-d') }} · {{ 'completed, click to clear' if cell.done else 'not completed, click to mark complete' }}">{{ cell.day.day }}</button>
+                <button class="habit-day {{ 'is-done' if cell.done else '' }} {{ 'is-today' if cell.day == day else '' }}" type="submit" data-habit-day data-date="{{ cell.day.isoformat() }}" data-trackable="true" data-done="{{ 'true' if cell.done else 'false' }}" aria-pressed="{{ 'true' if cell.done else 'false' }}" aria-label="{{ habit.title }} · {{ cell.day.strftime('%A, %B %-d') }} · {{ 'completed, click to clear' if cell.done else 'not completed, click to mark complete' }}">{{ cell.day.day }}</button>
               </form>
-              {% else %}<span class="habit-day is-outside" aria-disabled="true">{{ cell.day.day if cell.in_month else '' }}</span>{% endif %}
+              {% else %}<span class="habit-day is-outside" data-date="{{ cell.day.isoformat() }}" data-trackable="false" aria-disabled="true">{{ cell.day.day if cell.in_month else '' }}</span>{% endif %}
             {% endfor %}
           {% endfor %}
         </div>
@@ -65,11 +67,6 @@
         <label>Start date<input class="field" type="date" name="start_date" value="{{ day.isoformat() }}" required></label>
         <label>End date <span>(optional)</span><input class="field" type="date" name="end_date"></label>
       </div>
-      <label>How often each week?
-        <select class="field" name="weekly_target">
-          <option value="7">Every day · 7 days</option><option value="6">6 days a week</option><option value="5">5 days a week</option><option value="4">4 days a week</option><option value="3">3 days a week</option><option value="2">2 days a week</option><option value="1">Once a week</option>
-        </select>
-      </label>
       <fieldset class="habit-color-picker"><legend>Choose a color</legend>
         {% for color in palette %}<label class="habit-color-choice" title="Choose {{ color }}"><input type="radio" name="color" value="{{ color }}" {% if loop.index == 3 %}checked{% endif %}><span style="--swatch:{{ color }}"></span></label>{% endfor %}
       </fieldset>

@@ -132,6 +132,135 @@ document.querySelectorAll("[data-delete-session]").forEach(form => {
   });
 });
 
+const svgSafeText = value => String(value).replace(/[&<>"']/g, character => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
+}[character]));
+
+async function makeHabitShareImage(card) {
+  const title = card.querySelector(".habit-grid-card-head h3")?.textContent.trim() || "My habit";
+  const period = card.querySelector(".habit-grid-card-head p")?.textContent.trim() || "";
+  const monthLabel = document.querySelector(".habit-month-heading h2")?.textContent.trim() || "";
+  const days = [...card.querySelectorAll(".habit-mini-calendar [data-date]")];
+  const firstDate = days[0]?.dataset.date;
+  if (!firstDate) throw new Error("No tracker dates found");
+  const [year, month] = firstDate.split("-").map(Number);
+  const monthIndex = month - 1;
+  const firstOffset = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const rows = Math.ceil((firstOffset + daysInMonth) / 7);
+  const tracked = new Map(days.map(node => [node.dataset.date, {
+    allowed: node.dataset.trackable === "true",
+    done: node.dataset.done === "true"
+  }]));
+  const doneCount = [...tracked.values()].filter(item => item.allowed && item.done).length;
+  const trackedCount = [...tracked.values()].filter(item => item.allowed).length;
+  const accent = card.style.getPropertyValue("--habit-color").trim() || "#e69cba";
+  const titleWords = title.split(/\s+/);
+  const titleLines = [];
+  let currentLine = "";
+  titleWords.forEach(word => {
+    if (currentLine && `${currentLine} ${word}`.length > 26) {
+      titleLines.push(currentLine);
+      currentLine = word;
+    } else currentLine = currentLine ? `${currentLine} ${word}` : word;
+  });
+  if (currentLine) titleLines.push(currentLine);
+  const safeLines = titleLines.slice(0, 3);
+  if (titleLines.length > 3) safeLines[2] = `${safeLines[2].slice(0, 22)}…`;
+  const top = 245 + (safeLines.length - 1) * 58;
+  const cell = 104;
+  const gap = 18;
+  const gridY = top + 265 + (6 - rows) * (cell + gap) / 2;
+  const width = 1080;
+  const height = Math.max(1350, gridY + rows * 104 + (rows - 1) * 18 + 165);
+  const gridWidth = cell * 7 + gap * 6;
+  const gridX = (width - gridWidth) / 2;
+  const weekNames = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+  const weekdaySvg = weekNames.map((name, column) =>
+    `<text x="${gridX + column * (cell + gap) + cell / 2}" y="${gridY - 30}" text-anchor="middle" class="weekday">${name}</text>`).join("");
+  const dateSvg = Array.from({ length: daysInMonth }, (_, index) => {
+    const number = index + 1;
+    const column = (firstOffset + index) % 7;
+    const row = Math.floor((firstOffset + index) / 7);
+    const x = gridX + column * (cell + gap);
+    const y = gridY + row * (cell + gap);
+    const key = `${year}-${String(month).padStart(2, "0")}-${String(number).padStart(2, "0")}`;
+    const state = tracked.get(key);
+    const fill = state?.done ? accent : state?.allowed ? "#fffdfb" : "#f0e9ed";
+    const stroke = state?.done ? accent : "#e8dfe1";
+    const textColor = state?.done ? "#302532" : state?.allowed ? "#4d4550" : "#b4aab2";
+    return `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="18" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="${x + cell / 2}" y="${y + 64}" text-anchor="middle" class="day" fill="${textColor}">${number}</text>`;
+  }).join("");
+  const titleSvg = safeLines.map((line, index) =>
+    `<text x="112" y="${245 + index * 58}" class="habit-title">${svgSafeText(line)}</text>`).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf4"/><stop offset="1" stop-color="#f7edf2"/></linearGradient><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#55435a" flood-opacity=".12"/></filter></defs>
+    <style>.brand{font:700 23px Arial,sans-serif;letter-spacing:3px;fill:#756a76}.label{font:700 17px Arial,sans-serif;letter-spacing:4px;fill:#917d92}.habit-title{font:600 53px Georgia,serif;fill:#30283a}.period{font:22px Arial,sans-serif;fill:#817783}.month{font:600 31px Georgia,serif;fill:#30283a}.summary{font:600 19px Arial,sans-serif;fill:#736878}.weekday{font:700 17px Arial,sans-serif;letter-spacing:2px;fill:#958997}.day{font:600 30px Arial,sans-serif}</style>
+    <rect width="100%" height="100%" fill="url(#paper)"/><circle cx="970" cy="128" r="74" fill="${accent}" opacity=".18"/><circle cx="1000" cy="164" r="25" fill="${accent}" opacity=".45"/>
+    <rect x="46" y="48" width="988" height="${height - 96}" rx="38" fill="#fffefd" filter="url(#shadow)"/>
+    <text x="112" y="132" class="brand">YOURSTRULY</text><text x="112" y="178" class="label">MY HABIT TRACKER</text>
+    ${titleSvg}<text x="112" y="${top + 45}" class="period">${svgSafeText(period)}</text>
+    <rect x="108" y="${top + 88}" width="250" height="58" rx="29" fill="${accent}" opacity=".28"/><text x="233" y="${top + 126}" text-anchor="middle" class="month">${svgSafeText(monthLabel)}</text>
+    <text x="965" y="${top + 125}" text-anchor="end" class="summary">${doneCount} / ${trackedCount} days</text>
+    ${weekdaySvg}${dateSvg}
+    <line x1="108" y1="${height - 113}" x2="972" y2="${height - 113}" stroke="#ece4e8" stroke-width="2"/>
+    <text x="112" y="${height - 72}" class="summary">Every little step counts.</text><text x="968" y="${height - 72}" text-anchor="end" class="summary">yourstruly.app</text>
+  </svg>`;
+  const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  try {
+    const image = new Image();
+    image.src = svgUrl;
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d").drawImage(image, 0, 0, width, height);
+    const png = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image export failed")), "image/png"));
+    return { png, title };
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
+}
+
+document.querySelectorAll("[data-share-habit]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const card = button.closest(".habit-grid-card");
+    if (!card || button.disabled) return;
+    button.disabled = true;
+    const originalLabel = button.innerHTML;
+    button.innerHTML = "Preparing…";
+    try {
+      const { png, title } = await makeHabitShareImage(card);
+      const fileName = `yourstruly-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "habit"}.png`;
+      const file = new File([png], fileName, { type: "image/png" });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: `${title} · Habit tracker`, text: "A little progress, beautifully tracked." });
+        } catch (error) {
+          if (error.name !== "AbortError") throw error;
+        }
+      } else {
+        const imageUrl = URL.createObjectURL(png);
+        const download = document.createElement("a");
+        download.href = imageUrl;
+        download.download = fileName;
+        document.body.appendChild(download);
+        download.click();
+        download.remove();
+        window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
+      }
+    } catch (error) {
+      window.alert("The habit image could not be prepared. Please try again.");
+    } finally {
+      button.disabled = false;
+      button.innerHTML = originalLabel;
+    }
+  });
+});
+
 document.querySelectorAll("[data-habit-toggle]").forEach(form => {
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -145,19 +274,6 @@ document.querySelectorAll("[data-habit-toggle]").forEach(form => {
         const habitCard = form.closest(".habit-grid-card");
         const monthCount = habitCard?.querySelector("[data-habit-count]");
         if (monthCount) monthCount.textContent = String(Math.max(0, Number(monthCount.textContent) + (done ? 1 : -1)));
-        const dayValue = form.elements.day?.value;
-        if (dayValue) {
-          const [year, month, day] = dayValue.split("-").map(Number);
-          const loggedDate = new Date(year, month - 1, day);
-          const now = new Date();
-          now.setHours(0, 0, 0, 0);
-          const weekStart = new Date(now);
-          weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-          if (loggedDate >= weekStart && loggedDate <= now) {
-            const weekCount = habitCard?.querySelector("[data-habit-week-count]");
-            if (weekCount) weekCount.textContent = String(Math.max(0, Number(weekCount.textContent) + (done ? 1 : -1)));
-          }
-        }
       }
       button.dataset.done = String(done);
       button.classList.toggle("is-done", done);
