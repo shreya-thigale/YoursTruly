@@ -108,3 +108,25 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-family:Fraunces,serif;font-weight:600;letter-
  .history-meta strong{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.focus-orbit.is-running .orbit-dot{animation:none}}
+
+/* Desktop focus room: compact vertical history beside timer */
+.focus-layout{width:min(100%,1040px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,310px);gap:18px;align-items:start}
+.focus-layout .focus-workspace{width:100%;min-width:0;margin:0}
+.focus-layout .focus-history{width:100%;min-width:0;max-height:620px;overflow-y:auto;position:sticky;top:18px;margin:0;padding:20px 18px;box-sizing:border-box}
+.focus-layout .history-heading h2{font-size:21px}
+.focus-layout .history-item{gap:9px;padding:12px 0}
+.focus-layout .history-mark{width:31px;height:31px;flex-basis:31px;font-size:16px}
+.focus-layout .history-main strong{font-size:12px}
+.focus-layout .history-main span,.focus-layout .history-meta span{font-size:9px;line-height:1.4}
+.focus-layout .history-meta strong{font-size:12px}
+.focus-orbit.is-running .orbit-dot{animation:none}
+.orbit-dot:before{animation:none}
+@media(max-width:760px){
+ .focus-layout{width:100%;grid-template-columns:minmax(0,1fr);gap:16px}
+ .focus-layout .focus-workspace{width:100%}
+ .focus-layout .focus-history{position:static;max-height:none;overflow:visible;width:100%;margin:0;padding:18px 16px}
+}
+@media(min-width:761px){
+ .focus-layout .focus-card{min-height:560px}
+ .focus-layout .focus-history{align-self:start}
+}
