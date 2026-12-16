@@ -82,6 +82,7 @@ class Task(db.Model):
     title = db.Column(db.String(180), nullable=False)
     day = db.Column(db.Date, nullable=False, default=date.today)
     priority = db.Column(db.String(20), default="normal")
+    position = db.Column(db.Integer, nullable=False, default=0)
     done = db.Column(db.Boolean, default=False)
     reason = db.Column(db.Text, default="")
 
@@ -195,7 +196,7 @@ def logout():
 @login_required
 def dashboard():
     today = date.today()
-    tasks = Task.query.filter_by(user_id=current_user.id, day=today).order_by(Task.done, Task.id.desc()).all()
+    tasks = Task.query.filter_by(user_id=current_user.id, day=today).order_by(Task.position, Task.id.desc()).all()
     goals = Goal.query.filter_by(user_id=current_user.id, period="yearly").order_by(Goal.created_at.desc()).limit(4).all()
     habits = Habit.query.filter_by(user_id=current_user.id, active=True).all()
     logs = {x.habit_id: x for x in HabitLog.query.filter_by(user_id=current_user.id, day=today).all()}
@@ -345,12 +346,14 @@ def tasks():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         if title:
+            last_position = db.session.query(db.func.max(Task.position)).filter_by(
+                user_id=current_user.id, day=selected).scalar()
             db.session.add(Task(user_id=current_user.id, title=title, day=selected,
-                                priority=request.form.get("priority", "normal")))
+                                position=(last_position if last_position is not None else -1) + 1))
             db.session.commit()
             flash("Task added to your day.", "success")
         return redirect(url_for("tasks", day=selected.isoformat()))
-    items = Task.query.filter_by(user_id=current_user.id, day=selected).order_by(Task.done, Task.id.desc()).all()
+    items = Task.query.filter_by(user_id=current_user.id, day=selected).order_by(Task.position, Task.id.desc()).all()
     return render_template("tasks.html", tasks=items, day=selected)
 
 @app.post("/tasks/<int:task_id>/toggle")
@@ -364,6 +367,28 @@ def task_toggle(task_id):
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return jsonify(done=task.done)
     return redirect(request.referrer or url_for("tasks"))
+
+@app.post("/tasks/reorder")
+@login_required
+def task_reorder():
+    try:
+        day = date.fromisoformat(request.args.get("day", ""))
+    except ValueError:
+        return jsonify(error="Invalid task date."), 400
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify(error="Invalid task order."), 400
+    task_ids = payload.get("task_ids")
+    if not isinstance(task_ids, list) or any(type(item) is not int for item in task_ids):
+        return jsonify(error="Invalid task order."), 400
+    items = Task.query.filter_by(user_id=current_user.id, day=day).all()
+    by_id = {item.id: item for item in items}
+    if len(task_ids) != len(items) or set(task_ids) != set(by_id):
+        return jsonify(error="Task list changed. Refresh and try again."), 409
+    for position, task_id in enumerate(task_ids):
+        by_id[task_id].position = position
+    db.session.commit()
+    return jsonify(saved=True)
 
 @app.post("/tasks/<int:task_id>/reason")
 @login_required
@@ -398,9 +423,12 @@ def task_edit(task_id):
         new_day = task.day
     if title:
         task.title = title[:180]
+        old_day = task.day
         task.day = new_day
-        priority = request.form.get("priority", "normal")
-        task.priority = priority if priority in {"low", "normal", "high"} else "normal"
+        if new_day != old_day:
+            last_position = db.session.query(db.func.max(Task.position)).filter_by(
+                user_id=current_user.id, day=new_day).scalar()
+            task.position = (last_position if last_position is not None else -1) + 1
         db.session.commit()
         flash("Task updated.", "success")
     else:
@@ -534,16 +562,16 @@ def calendar():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         if title:
-            priority = request.form.get("priority", "normal")
-            if priority not in {"low", "normal", "high"}:
-                priority = "normal"
-            db.session.add(Task(user_id=current_user.id, title=title[:180], day=selected, priority=priority))
+            last_position = db.session.query(db.func.max(Task.position)).filter_by(
+                user_id=current_user.id, day=selected).scalar()
+            db.session.add(Task(user_id=current_user.id, title=title[:180], day=selected,
+                                position=(last_position if last_position is not None else -1) + 1))
             db.session.commit()
             flash("Task added to your day.", "success")
         return redirect(url_for("calendar", year=selected.year, month=selected.month, day=selected.isoformat()))
     end = next_month - timedelta(days=1)
     tasks_by_day = {}
-    for t in Task.query.filter(Task.user_id == current_user.id, Task.day >= start, Task.day <= end).all():
+    for t in Task.query.filter(Task.user_id == current_user.id, Task.day >= start, Task.day <= end).order_by(Task.position, Task.id.desc()).all():
         tasks_by_day.setdefault(t.day, []).append(t)
     logs = HabitLog.query.filter(HabitLog.user_id == current_user.id, HabitLog.day >= start,
                                  HabitLog.day <= end).all()
@@ -560,7 +588,7 @@ def calendar():
         session_day = s.started_at.date()
         sessions_by_day.setdefault(session_day, []).append(s)
         study_by_day[session_day] = study_by_day.get(session_day, 0) + study_session_seconds(s)
-    selected_tasks = Task.query.filter_by(user_id=current_user.id, day=selected).order_by(Task.done, Task.id.desc()).all() if selected else []
+    selected_tasks = Task.query.filter_by(user_id=current_user.id, day=selected).order_by(Task.position, Task.id.desc()).all() if selected else []
     selected_sessions = sessions_by_day.get(selected, []) if selected else []
     habit_logs = HabitLog.query.filter_by(user_id=current_user.id, day=selected).order_by(HabitLog.id).all() if selected else []
     habit_names = {h.id: h.title for h in Habit.query.filter_by(user_id=current_user.id).all()}
@@ -614,6 +642,10 @@ def not_found(error):
 
 with app.app_context():
     db.create_all()
+    task_columns = {column["name"] for column in inspect(db.engine).get_columns("task")}
+    if "position" not in task_columns:
+        with db.engine.begin() as connection:
+            connection.execute(text("ALTER TABLE task ADD COLUMN position INTEGER NOT NULL DEFAULT 0"))
     existing_columns = {column["name"] for column in inspect(db.engine).get_columns("study_session")}
     with db.engine.begin() as connection:
         if "mode" not in existing_columns:

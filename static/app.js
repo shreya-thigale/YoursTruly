@@ -169,3 +169,64 @@ document.querySelectorAll("[data-calendar-task-toggle]").forEach(form => {
     }
   });
 });
+
+document.querySelectorAll("[data-task-list][data-reorder-url]").forEach(list => {
+  let draggedRow = null;
+  let previousOrder = [];
+  const hint = list.querySelector(".reorder-hint");
+
+  list.addEventListener("dragstart", event => {
+    if (!event.target.closest(".task-drag-handle")) {
+      event.preventDefault();
+      return;
+    }
+    draggedRow = event.target.closest("[data-task-id]");
+    previousOrder = [...list.querySelectorAll("[data-task-id]")];
+    if (draggedRow) {
+      draggedRow.classList.add("is-dragging");
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", draggedRow.dataset.taskId);
+    }
+  });
+
+  list.addEventListener("dragover", event => {
+    if (!draggedRow) return;
+    event.preventDefault();
+    const target = event.target.closest("[data-task-id]");
+    if (!target || target === draggedRow) return;
+    const bounds = target.getBoundingClientRect();
+    const insertAfter = event.clientY > bounds.top + bounds.height / 2;
+    list.insertBefore(draggedRow, insertAfter ? target.nextElementSibling : target);
+  });
+
+  list.addEventListener("drop", async event => {
+    if (!draggedRow) return;
+    event.preventDefault();
+    const movedRow = draggedRow;
+    const original = [...previousOrder];
+    draggedRow = null;
+    const taskIds = [...list.querySelectorAll("[data-task-id]")].map(row => Number(row.dataset.taskId));
+    try {
+      const response = await fetch(list.dataset.reorderUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ task_ids: taskIds })
+      });
+      if (!response.ok) throw new Error("Order could not be saved");
+      if (hint) {
+        hint.textContent = "Order saved";
+        window.setTimeout(() => { hint.textContent = "Drag the grip to set your task order"; }, 1800);
+      }
+    } catch (error) {
+      original.forEach(row => list.appendChild(row));
+      if (hint) hint.textContent = "Could not save the order. Try again.";
+    } finally {
+      movedRow.classList.remove("is-dragging");
+    }
+  });
+
+  list.addEventListener("dragend", () => {
+    draggedRow?.classList.remove("is-dragging");
+    draggedRow = null;
+  });
+});
