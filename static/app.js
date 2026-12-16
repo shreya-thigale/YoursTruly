@@ -41,6 +41,16 @@
       const elapsed = base + (state === "running" ? Math.max(0, Math.floor((Date.now() - started) / 1000)) : 0);
       const shown = mode === "countdown" ? Math.max(0, duration - elapsed) : elapsed;
       timer.textContent = formatTime(shown);
+      const orbit = document.querySelector(".focus-orbit");
+      if (orbit) {
+        const bloomProgress = mode === "countdown" && duration > 0
+          ? Math.min(1, elapsed / duration)
+          : (elapsed % 1500) / 1500;
+        orbit.style.setProperty("--bloom-progress", String(bloomProgress));
+        orbit.classList.toggle("is-running", state === "running");
+        orbit.classList.toggle("is-paused", state !== "running");
+        if (mode === "countdown" && shown === 0) orbit.classList.add("is-complete");
+      }
       if (progress && progressFill && mode === "countdown" && duration > 0) {
         const percent = Math.min(100, Math.max(0, (elapsed / duration) * 100));
         progressFill.style.width = `${percent}%`;
