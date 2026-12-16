@@ -20,19 +20,9 @@
       </form>
       <div class="task-main">
         <b class="task-title {{ 'strike' if task.done else '' }}">{{ task.title }}</b>
-        {% if task.reason %}<small class="muted">Reason: {{ task.reason }}</small>{% endif %}
       </div>
       <form method="post" action="{{ url_for('task_delete', task_id=task.id) }}"><button class="subtle-button" aria-label="Delete {{ task.title }}">×</button></form>
     </div>
-    {% if not task.done %}
-    <details class="reason-details">
-      <summary>Couldn't finish this?</summary>
-      <form method="post" action="{{ url_for('task_reason', task_id=task.id) }}" class="reason-form">
-        <textarea class="field" name="reason" required placeholder="What got in the way?"></textarea>
-        <button class="button small">Save reason</button>
-      </form>
-    </details>
-    {% endif %}
     {% else %}
     <div class="empty-note">A clear page. Add one thing you want to do.</div>
     {% endfor %}

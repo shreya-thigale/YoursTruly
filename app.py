@@ -390,20 +390,6 @@ def task_reorder():
     db.session.commit()
     return jsonify(saved=True)
 
-@app.post("/tasks/<int:task_id>/reason")
-@login_required
-def task_reason(task_id):
-    task = owned(Task, task_id)
-    reason = request.form.get("reason", "").strip()
-    if not reason:
-        flash("Please add a reason before saving.", "error")
-    else:
-        task.done = False
-        task.reason = reason
-        db.session.commit()
-        flash("Reflection saved. Tomorrow is a fresh page.", "success")
-    return redirect(request.referrer or url_for("tasks"))
-
 @app.post("/tasks/<int:task_id>/delete")
 @login_required
 def task_delete(task_id):
