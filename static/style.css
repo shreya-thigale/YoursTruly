@@ -130,3 +130,32 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-family:Fraunces,serif;font-weight:600;letter-
  .focus-layout .focus-card{min-height:560px}
  .focus-layout .focus-history{align-self:start}
 }
+
+/* Focus history below timer; refined floral focus medallion */
+.focus-layout{width:min(100%,760px);margin:0 auto;display:flex;flex-direction:column;gap:20px;align-items:stretch}
+.focus-layout .focus-workspace,.focus-layout .focus-history{width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box}
+.focus-layout .focus-history{position:static;max-height:none;overflow:visible;padding:clamp(18px,3vw,26px)}
+.focus-layout .focus-card{min-height:0}
+.focus-history .history-list{display:grid;grid-template-columns:1fr;gap:0}
+.focus-history .history-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #eee5e2;min-width:0}
+.focus-history .history-main{flex:1;min-width:0}
+.focus-history .history-main strong{display:block;white-space:normal;overflow-wrap:anywhere}
+.focus-history .history-meta{min-width:70px}
+.history-delete-form{margin:0;flex:0 0 auto}
+.history-delete{width:32px;height:32px;border:1px solid #eadfdd;border-radius:50%;background:#fffaf8;color:#987d7b;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.history-delete:hover{background:#f9e9e8;border-color:#e7c5c4;color:#a44f55}
+.history-delete:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.focus-orbit{position:relative;width:clamp(154px,26vw,184px);height:clamp(154px,26vw,184px);margin:22px auto 14px;border:0;border-radius:50%;display:grid;place-items:center;isolation:isolate;background:radial-gradient(circle at 50% 46%,#fffdfb 0 48%,#fcf4f3 49% 65%,transparent 66%);box-shadow:0 12px 34px #9c718414,inset 0 0 0 1px #ead8dc}
+.focus-orbit:before{content:"";position:absolute;inset:5px;border-radius:50%;padding:1.5px;background:conic-gradient(from 0deg,#e7bdc9,#f8e8e9 22%,#d6c3d8 48%,#f1d9cf 72%,#e7bdc9);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.82}
+.focus-orbit:after{content:"";position:absolute;inset:15px;border:1px solid #eadfe0;border-radius:50%;opacity:.85}
+.orbit-flower{position:relative;z-index:2;font-family:Georgia,serif;font-size:clamp(66px,12vw,82px);font-weight:400;line-height:1;color:#d58fa8;text-shadow:0 2px 0 #f8e5eb,0 8px 18px #c28aa533;transform:translateY(-2px)}
+.orbit-dot{position:absolute;z-index:3;inset:0;border-radius:50%;pointer-events:none}
+.orbit-dot:before{content:"";position:absolute;top:8px;left:50%;width:7px;height:7px;border-radius:50%;background:#c89b79;box-shadow:0 0 0 4px #c89b7920,0 0 12px #c89b7966;transform:translateX(-50%)}
+.focus-orbit.is-running:before{animation:medallion-turn 18s linear infinite}
+.focus-orbit.is-running .orbit-dot{animation:medallion-orbit 12s linear infinite}
+.focus-orbit:not(.is-running) .orbit-flower{animation:flower-rest 4s ease-in-out infinite}
+@keyframes medallion-turn{to{transform:rotate(360deg)}}
+@keyframes medallion-orbit{to{transform:rotate(360deg)}}
+@keyframes flower-rest{0%,100%{transform:translateY(-2px) scale(1)}50%{transform:translateY(-2px) scale(1.025)}}
+@media(max-width:600px){.focus-layout{width:100%;gap:16px}.focus-layout .focus-history{padding:18px 15px}.focus-orbit{width:148px;height:148px;margin:17px auto 12px}.orbit-flower{font-size:66px}.history-item{gap:9px}.history-meta{min-width:60px}.history-delete{width:29px;height:29px}}
+@media(prefers-reduced-motion:reduce){.focus-orbit.is-running:before,.focus-orbit.is-running .orbit-dot,.focus-orbit:not(.is-running) .orbit-flower{animation:none}}
