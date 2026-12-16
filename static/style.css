@@ -654,3 +654,19 @@ html[data-theme="dark"] .sticker{border-color:#d0d0d0;color:#fff}
 html[data-theme="dark"] .theme-toggle{color:#eee;background:#202020;border-color:#393939}
 html[data-theme="dark"] .focus-orbit:before,html[data-theme="dark"] .focus-orbit:after{border-color:#ffffff66}
 html[data-theme="dark"] .bloom-aura{background:radial-gradient(circle,#ffffff20,transparent 70%)}
+
+/* Final dark-mode cleanup: remove remaining hard-coded pastel accents. */
+html[data-theme="dark"] .sticker,
+html[data-theme="dark"] .sticker-cat,
+html[data-theme="dark"] .sticker-flower{
+  background:#292929!important;
+  border-color:#777!important;
+  color:#f0f0f0!important;
+}
+html[data-theme="dark"] .auth-flower,
+html[data-theme="dark"] .sunburst,
+html[data-theme="dark"] .hero-note span,
+html[data-theme="dark"] .error{
+  color:#d8d8d8!important;
+}
+html[data-theme="dark"] .sticker span{color:#e0e0e0!important}
