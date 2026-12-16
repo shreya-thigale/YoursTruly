@@ -753,6 +753,8 @@ html[data-theme="dark"] .calendar-day.selected .zoom-date-full{color:#eee}
 .expanded-entry .entry-check{width:21px;height:21px;border-radius:6px}
 html[data-theme="dark"] .check-circle,html[data-theme="dark"] .entry-check{background:#201d23;border-color:#655866;color:transparent}
 html[data-theme="dark"] .check-circle.is-checked,html[data-theme="dark"] .entry-check.is-checked{background:#e6dbe8;border-color:#e6dbe8;color:#201d23;box-shadow:none}
+.expanded-entry.is-pending{opacity:.62;transition:opacity .15s ease}
+.expanded-entry .entry-check:disabled{cursor:wait}
 html[data-theme="dark"] .month-arrow{color:#ddd;border-color:#484848}
 html[data-theme="dark"] .journal-field{background:repeating-linear-gradient(#151515,#151515 31px,#292929 32px);color:#f1f1f1}
 html[data-theme="dark"] .stats-grid .stat-card span{color:#ccc}

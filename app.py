@@ -361,6 +361,8 @@ def task_toggle(task_id):
     if not task.done:
         task.reason = ""
     db.session.commit()
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify(done=task.done)
     return redirect(request.referrer or url_for("tasks"))
 
 @app.post("/tasks/<int:task_id>/reason")
@@ -508,29 +510,6 @@ def study_delete(session_id):
     db.session.commit()
     flash("Focus session removed from your history.", "success")
     return redirect(url_for("study"))
-
-@app.post("/study/<int:session_id>/edit")
-@login_required
-def study_edit(session_id):
-    session = owned(StudySession, session_id)
-    if session.status != "finished":
-        abort(400)
-    subject = request.form.get("subject", "").strip()
-    try:
-        new_day = date.fromisoformat(request.form.get("day", ""))
-        minutes = max(0, int(request.form.get("minutes", session.seconds // 60)))
-    except (ValueError, TypeError):
-        new_day, minutes = session.started_at.date(), session.seconds // 60
-    if subject:
-        session.subject = subject[:100]
-        session.started_at = datetime.combine(new_day, session.started_at.time())
-        session.seconds = minutes * 60
-        db.session.commit()
-        flash("Focus session updated.", "success")
-    else:
-        flash("Add a session name before saving.", "error")
-    return redirect(url_for("calendar", year=new_day.year, month=new_day.month, day=new_day.isoformat()))
-
 
 @app.route("/calendar", methods=["GET", "POST"])
 @login_required

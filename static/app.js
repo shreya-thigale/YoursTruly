@@ -138,3 +138,34 @@ document.querySelectorAll(".calendar-day[data-calendar-day-url]").forEach(day =>
     window.location.assign(day.dataset.calendarDayUrl);
   });
 });
+
+document.querySelectorAll("[data-calendar-task-toggle]").forEach(form => {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    const row = form.closest(".expanded-entry");
+    if (!button || !row || button.disabled) return;
+    button.disabled = true;
+    row.classList.add("is-pending");
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" },
+        body: new FormData(form)
+      });
+      if (!response.ok) throw new Error("Could not update task");
+      const result = await response.json();
+      const title = row.querySelector(".expanded-entry-copy b")?.textContent.trim() || "task";
+      button.classList.toggle("is-checked", result.done);
+      button.setAttribute("aria-pressed", String(result.done));
+      button.setAttribute("aria-label", `${result.done ? "Reopen" : "Complete"} ${title}`);
+      button.textContent = result.done ? "✓" : "";
+      row.classList.toggle("is-done", result.done);
+    } catch (error) {
+      form.submit();
+    } finally {
+      button.disabled = false;
+      row.classList.remove("is-pending");
+    }
+  });
+});
