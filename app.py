@@ -433,6 +433,8 @@ def task_edit(task_id):
         flash("Task updated.", "success")
     else:
         flash("Add a task title before saving.", "error")
+    if request.form.get("source") == "tasks":
+        return redirect(url_for("tasks", day=new_day.isoformat()))
     return redirect(url_for("calendar", year=new_day.year, month=new_day.month, day=new_day.isoformat()))
 
 @app.route("/study", methods=["GET", "POST"])

@@ -825,3 +825,27 @@ html[data-theme="dark"] .error{
   color:#d8d8d8!important;
 }
 html[data-theme="dark"] .sticker span{color:#e0e0e0!important}
+
+/* Task titles open a quiet inline editor on both task views. */
+.task-inline-editor{min-width:0}
+.task-title-trigger{display:block;max-width:100%;overflow-wrap:anywhere;list-style:none;cursor:pointer;color:var(--ink);font-size:13px;font-weight:700;line-height:1.4;text-decoration:none;transition:color .15s ease}
+.task-title-trigger::-webkit-details-marker{display:none}
+.task-title-trigger::marker{content:""}
+.task-title-trigger:hover{color:var(--blue);text-decoration:underline;text-decoration-color:#b7a5ca;text-underline-offset:3px}
+.task-title-trigger:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:3px}
+.task-inline-editor[open] .task-title-trigger{color:var(--blue)}
+.task-inline-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.65fr) auto;align-items:end;gap:10px;margin-top:11px;padding:13px;background:var(--paper2);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 14px #27345b0a}
+.task-inline-form label{display:flex;min-width:0;flex-direction:column;gap:6px;color:var(--muted);font-size:10px;font-weight:700}
+.task-inline-form .field{min-width:0;padding:9px 10px;font-size:11px}
+.task-inline-form .button{white-space:nowrap}
+.expanded-entry-copy .task-inline-editor{width:100%}
+.expanded-entry-copy .task-title-trigger{font-size:12px}
+.expanded-entry-copy .task-inline-form{grid-template-columns:minmax(0,1fr) minmax(120px,.6fr) auto}
+.task-main .task-title-trigger{font-size:13px}
+.task-manage:has(.task-inline-editor[open]){align-items:flex-start}
+.task-inline-editor-page[open]{width:100%}
+html[data-theme="dark"] .task-inline-form{background:#201d23;border-color:#3d3640;box-shadow:none}
+html[data-theme="dark"] .task-title-trigger{color:#eee}
+html[data-theme="dark"] .task-title-trigger:hover,html[data-theme="dark"] .task-inline-editor[open] .task-title-trigger{color:#c8b8ef}
+@media(max-width:700px){.task-inline-form,.expanded-entry-copy .task-inline-form{grid-template-columns:1fr 1fr}.task-inline-form .button{grid-column:1/-1;justify-self:end}}
+@media(max-width:480px){.task-inline-form,.expanded-entry-copy .task-inline-form{grid-template-columns:1fr}.task-inline-form .button{grid-column:auto;justify-self:stretch}}

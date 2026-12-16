@@ -1,4 +1,58 @@
-{% extends "base.html" %}{% block title %}Daily tasks{% endblock %}{% block content %}
-<div class="page-heading"><div><div class="eyebrow">ONE THING AT A TIME</div><h1>Today's little list ✿</h1><p class="muted">{{ day.strftime('%A, %B %-d, %Y') }}</p></div><a class="text-link" href="{{ url_for('calendar') }}">Open calendar ↗</a></div>
-<div class="two-col"><section class="panel"><span class="eyebrow">YOUR TASKS</span><h2>Make today count</h2>{% for task in tasks %}<div class="task-manage"><form method="post" action="{{ url_for('task_toggle', task_id=task.id) }}"><button class="check-circle {{ 'is-checked' if task.done else '' }}" aria-label="{{ 'Reopen' if task.done else 'Complete' }} {{ task.title }}" aria-pressed="{{ 'true' if task.done else 'false' }}">{{ '✓' if task.done else '' }}</button></form><div class="task-main"><b class="{{ 'strike' if task.done else '' }}">{{ task.title }}</b><small class="muted">{% if task.reason %} · Reason: {{ task.reason }}{% endif %}</small></div><form method="post" action="{{ url_for('task_delete', task_id=task.id) }}"><button class="subtle-button">×</button></form></div>{% if not task.done %}<details class="reason-details"><summary>Couldn't finish this?</summary><form method="post" action="{{ url_for('task_reason', task_id=task.id) }}" class="reason-form"><textarea class="field" name="reason" required placeholder="What got in the way?"></textarea><button class="button small">Save reason</button></form></details>{% endif %}{% else %}<div class="empty-note">A clear page. Add one thing you want to do.</div>{% endfor %}</section>
-<section class="panel form-panel"><span class="eyebrow">ADD TO YOUR DAY</span><h2>A task, however small.</h2><form method="post" class="stack-form"><label>Task<input class="field" name="title" required placeholder="e.g. Solve two array problems"></label><button class="button full">＋ Add task</button></form><p class="tiny muted">Selected date: {{ day.isoformat() }}. You can open another date from the calendar.</p></section></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Daily tasks{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">ONE THING AT A TIME</div>
+    <h1>Today's little list ✿</h1>
+    <p class="muted">{{ day.strftime('%A, %B %-d, %Y') }}</p>
+  </div>
+  <a class="text-link" href="{{ url_for('calendar') }}">Open calendar ↗</a>
+</div>
+<div class="two-col">
+  <section class="panel">
+    <span class="eyebrow">YOUR TASKS</span>
+    <h2>Make today count</h2>
+    {% for task in tasks %}
+    <div class="task-manage">
+      <form method="post" action="{{ url_for('task_toggle', task_id=task.id) }}">
+        <button class="check-circle {{ 'is-checked' if task.done else '' }}" aria-label="{{ 'Reopen' if task.done else 'Complete' }} {{ task.title }}" aria-pressed="{{ 'true' if task.done else 'false' }}">{{ '✓' if task.done else '' }}</button>
+      </form>
+      <div class="task-main">
+        <details class="task-inline-editor task-inline-editor-page">
+          <summary class="task-title-trigger {{ 'strike' if task.done else '' }}">{{ task.title }}</summary>
+          <form method="post" action="{{ url_for('task_edit', task_id=task.id) }}" class="task-inline-form">
+            <input type="hidden" name="source" value="tasks">
+            <label>Task<input class="field" name="title" maxlength="180" required value="{{ task.title }}"></label>
+            <label>Date<input class="field" type="date" name="day" required value="{{ task.day.isoformat() }}"></label>
+            <button class="button small">Save task</button>
+          </form>
+        </details>
+        {% if task.reason %}<small class="muted">Reason: {{ task.reason }}</small>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('task_delete', task_id=task.id) }}"><button class="subtle-button" aria-label="Delete {{ task.title }}">×</button></form>
+    </div>
+    {% if not task.done %}
+    <details class="reason-details">
+      <summary>Couldn't finish this?</summary>
+      <form method="post" action="{{ url_for('task_reason', task_id=task.id) }}" class="reason-form">
+        <textarea class="field" name="reason" required placeholder="What got in the way?"></textarea>
+        <button class="button small">Save reason</button>
+      </form>
+    </details>
+    {% endif %}
+    {% else %}
+    <div class="empty-note">A clear page. Add one thing you want to do.</div>
+    {% endfor %}
+  </section>
+  <section class="panel form-panel">
+    <span class="eyebrow">ADD TO YOUR DAY</span>
+    <h2>A task, however small.</h2>
+    <form method="post" class="stack-form">
+      <label>Task<input class="field" name="title" required placeholder="e.g. Solve two array problems"></label>
+      <button class="button full">＋ Add task</button>
+    </form>
+    <p class="tiny muted">Selected date: {{ day.isoformat() }}. You can open another date from the calendar.</p>
+  </section>
+</div>
+{% endblock %}
