@@ -459,6 +459,18 @@ def study_finish(session_id):
         flash("Focus session saved. Well done showing up.", "success")
     return redirect(url_for("study"))
 
+@app.post("/study/<int:session_id>/delete")
+@login_required
+def study_delete(session_id):
+    session = owned(StudySession, session_id)
+    if session.status != "finished":
+        abort(400)
+    db.session.delete(session)
+    db.session.commit()
+    flash("Focus session removed from your history.", "success")
+    return redirect(url_for("study"))
+
+
 @app.route("/calendar")
 @login_required
 def calendar():
