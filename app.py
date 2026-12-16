@@ -367,12 +367,15 @@ def study():
         subject = request.form.get("subject", "").strip()[:100]
         mode = request.form.get("mode", "stopwatch")
         active = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
+        paused = StudySession.query.filter_by(user_id=current_user.id, status="paused").order_by(StudySession.started_at.desc()).first()
         if not subject:
             flash("Add what you are focusing on first.", "error")
         elif mode not in {"stopwatch", "countdown"}:
             flash("Choose stopwatch or countdown.", "error")
         elif active:
             flash("Pause or finish your current session first.", "error")
+        elif paused:
+            flash("Resume or finish your paused session before starting a new one.", "error")
         else:
             duration_seconds = None
             if mode == "countdown":
@@ -389,25 +392,21 @@ def study():
             db.session.commit()
             flash("Your focus session has started.", "success")
         return redirect(url_for("study"))
-    running = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
-    now = datetime.utcnow()
-    if running and running.mode == "countdown" and running.duration_seconds is not None:
-        elapsed = running.seconds + max(0, int((now - running.started_at).total_seconds()))
-        if elapsed >= running.duration_seconds:
-            running.seconds = running.duration_seconds
-            running.status = "finished"
-            running.ended_at = now
-            db.session.commit()
-            running = None
-    sessions = StudySession.query.filter_by(user_id=current_user.id).order_by(StudySession.started_at.desc()).limit(30).all()
-    return render_template("study.html", sessions=sessions, running=running, now=now, utc=timezone.utc)
 
-def _add_session_elapsed(session):
-    if session.status == "running":
-        elapsed = max(0, int((datetime.utcnow() - session.started_at).total_seconds()))
-        session.seconds += elapsed
-        if session.mode == "countdown" and session.duration_seconds is not None:
-            session.seconds = min(session.seconds, session.duration_seconds)
+    now = datetime.utcnow()
+    focus_session = StudySession.query.filter_by(user_id=current_user.id, status="running").first()
+    if focus_session and focus_session.mode == "countdown" and focus_session.duration_seconds is not None:
+        elapsed = focus_session.seconds + max(0, int((now - focus_session.started_at).total_seconds()))
+        if elapsed >= focus_session.duration_seconds:
+            focus_session.seconds = focus_session.duration_seconds
+            focus_session.status = "finished"
+            focus_session.ended_at = now
+            db.session.commit()
+            focus_session = None
+    if focus_session is None:
+        focus_session = StudySession.query.filter_by(user_id=current_user.id, status="paused").order_by(StudySession.started_at.desc()).first()
+    is_running = bool(focus_session and focus_session.status == "running")
+    return render_template("study.html", focus_session=focus_session, is_running=is_running, now=now, utc=timezone.utc)
 
 @app.post("/study/<int:session_id>/pause")
 @login_required
