@@ -213,3 +213,61 @@ h1,h2,h3,p{margin-top:0}h1,h2{font-family:Fraunces,serif;font-weight:600;letter-
 .history-delete:active{transform:translateY(0)}
 @media(max-width:600px){.focus-card{padding:23px 16px;border-radius:21px}.focus-card:before{inset:7px;border-radius:15px}.focus-clock{font-size:clamp(23px,7vw,34px);letter-spacing:-.5px}.focus-controls{gap:8px}.focus-controls .focus-action{padding:11px 9px;font-size:12px}.focus-history{border-radius:18px}.history-delete{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.focus-orbit:before,.focus-orbit.is-running .orbit-dot,.focus-orbit:not(.is-running) .orbit-flower{animation:none!important}.focus-progress-fill,.focus-controls .focus-action{transition:none}}
+
+
+/* Focus room: remove the timer medallion and simplify the card surfaces */
+.focus-layout{width:min(100%,780px);gap:18px}
+.focus-card{
+  border:1px solid #f0e4df;
+  border-radius:20px;
+  background:linear-gradient(145deg,#fffdfa 0%,#fff8f5 58%,#f8f7ef 100%);
+  box-shadow:0 10px 32px #876b6410;
+  padding:clamp(24px,5vw,42px);
+}
+.focus-card:before{display:none}
+.focus-orbit{
+  width:auto;height:auto;min-height:0;aspect-ratio:auto;
+  margin:20px auto 12px;padding:0;
+  border:0;border-radius:0;overflow:visible;
+  display:grid;place-items:center;
+  background:none;box-shadow:none;isolation:auto;
+}
+.focus-orbit:before,.focus-orbit:after{content:none!important;display:none!important}
+.orbit-dot{display:none!important}
+.orbit-flower{
+  display:block;position:relative;z-index:auto;
+  font-family:Georgia,serif;
+  font-size:clamp(82px,13vw,112px);
+  line-height:1;
+  color:#d88ca6;
+  text-shadow:0 5px 0 #f7e2e7,0 12px 22px #c28aa522;
+  transform-origin:50% 60%;
+}
+.focus-orbit.is-running .orbit-flower{animation:flower-breathe 3.8s ease-in-out infinite}
+.focus-orbit:not(.is-running) .orbit-flower{animation:none}
+@keyframes flower-breathe{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.focus-clock-label{margin-top:12px}
+.focus-clock{margin:5px 0 8px}
+.focus-prompt{margin-top:12px}
+.focus-form{max-width:440px}
+.focus-form .field{min-height:46px}
+.focus-controls{max-width:440px}
+.focus-controls .focus-action{min-height:48px;border-radius:12px;box-shadow:none}
+.focus-controls .focus-action:hover{box-shadow:0 5px 14px #805c6816}
+.focus-history{
+  border:1px solid #f0e4df;
+  border-radius:18px;
+  background:#fffdfa;
+  box-shadow:0 8px 24px #876b640c;
+}
+.focus-history .history-item{border-top:1px solid #f2eae6}
+.history-mark{border-radius:11px}
+.history-delete{border-radius:10px;background:#fff9f7;border-color:#eee1dc}
+.history-delete:hover{transform:translateY(-1px)}
+@media(max-width:600px){
+  .focus-card{padding:22px 16px;border-radius:17px}
+  .focus-orbit{margin:16px auto 8px}
+  .orbit-flower{font-size:82px}
+  .focus-history{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){.focus-orbit.is-running .orbit-flower{animation:none!important}}
