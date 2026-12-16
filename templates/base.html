@@ -1,18 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}YoursTruly{% endblock %} · YoursTruly</title>
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem("yourstruly-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='botanical.css') }}">
 </head>
 <body>
 <div class="paper-noise"></div>
 <header class="topbar">
-  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">✿</span> YoursTruly<span class="brand-dot">.</span></a>
+  <a class="brand" href="{{ url_for('index') }}" aria-label="YoursTruly home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M19.5 32C19 20 25 11 34 8c1 10-3 19-14.5 24Z"/><path d="M19 31C18.5 20 12 13 5.5 11 5 21 10 28 19 31Z"/><path d="M19 33V21"/></svg></span><span class="brand-wordmark">YoursTruly</span></a>
   {% if current_user.is_authenticated %}
   <nav class="topnav">
     <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">My space</a>
@@ -21,11 +20,10 @@
     <a class="{{ 'active' if request.endpoint == 'tasks' else '' }}" href="{{ url_for('tasks') }}">To-do list</a>
     <a class="{{ 'active' if request.endpoint in ['habits', 'goals'] else '' }}" href="{{ url_for('habits') }}">Habit tracker</a>
     <span class="nav-user">{{ current_user.name.split()[0] }}</span>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">☾</span><span class="theme-toggle-label">Dark</span></button>
     <a href="{{ url_for('logout') }}" class="signout">Sign out</a>
   </nav>
   {% else %}
-  <nav class="topnav"><a href="{{ url_for('login') }}">Sign in</a><a class="button small" href="{{ url_for('register') }}">Create account ↗</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">☾</span><span class="theme-toggle-label">Dark</span></button></nav>
+  <nav class="topnav"><a href="{{ url_for('login') }}">Sign in</a><a class="button small" href="{{ url_for('register') }}">Create account ↗</a></nav>
   {% endif %}
 </header>
 <main class="page-wrap">
