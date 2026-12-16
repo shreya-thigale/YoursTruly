@@ -542,7 +542,7 @@ def calendar():
     start = first - timedelta(days=(first.weekday() + 1) % 7)
     cells = [start + timedelta(days=i) for i in range(42)]
     try:
-        selected = date.fromisoformat(request.args.get("day", today.isoformat()))
+        selected = None if request.args.get("closed") == "1" else date.fromisoformat(request.args.get("day", today.isoformat()))
     except ValueError:
         selected = today
     if request.method == "POST":
@@ -574,9 +574,9 @@ def calendar():
         session_day = s.started_at.date()
         sessions_by_day.setdefault(session_day, []).append(s)
         study_by_day[session_day] = study_by_day.get(session_day, 0) + study_session_seconds(s)
-    selected_tasks = Task.query.filter_by(user_id=current_user.id, day=selected).order_by(Task.done, Task.id.desc()).all()
-    selected_sessions = sessions_by_day.get(selected, [])
-    habit_logs = HabitLog.query.filter_by(user_id=current_user.id, day=selected).order_by(HabitLog.id).all()
+    selected_tasks = Task.query.filter_by(user_id=current_user.id, day=selected).order_by(Task.done, Task.id.desc()).all() if selected else []
+    selected_sessions = sessions_by_day.get(selected, []) if selected else []
+    habit_logs = HabitLog.query.filter_by(user_id=current_user.id, day=selected).order_by(HabitLog.id).all() if selected else []
     habit_names = {h.id: h.title for h in Habit.query.filter_by(user_id=current_user.id).all()}
     return render_template("calendar.html", year=year, month=month, first=first, cells=cells,
                            tasks_by_day=tasks_by_day, done_days=done_days, study_by_day=study_by_day,
