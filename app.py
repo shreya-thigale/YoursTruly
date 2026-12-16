@@ -138,7 +138,8 @@ def _add_session_elapsed(session):
 
 @app.context_processor
 def inject_globals():
-    return {"today": date.today(), "current_year": date.today().year}
+    return {"today": date.today(), "current_year": date.today().year,
+            "study_session_seconds": study_session_seconds}
 
 @app.route("/")
 def index():
@@ -315,6 +316,19 @@ def habit_archive(habit_id):
     db.session.commit()
     return redirect(url_for("habits"))
 
+@app.post("/habit-logs/<int:log_id>/edit")
+@login_required
+def habit_log_edit(log_id):
+    log = owned(HabitLog, log_id)
+    status = request.form.get("status", "done")
+    if status in {"done", "missed"}:
+        log.status = status
+        log.reason = request.form.get("reason", "").strip()[:1000]
+        log.updated_at = datetime.utcnow()
+        db.session.commit()
+        flash("Habit check-in updated.", "success")
+    return redirect(url_for("calendar", year=log.day.year, month=log.day.month, day=log.day.isoformat()))
+
 @app.route("/tasks", methods=["GET", "POST"])
 @login_required
 def tasks():
@@ -365,6 +379,26 @@ def task_delete(task_id):
     db.session.delete(task)
     db.session.commit()
     return redirect(request.referrer or url_for("tasks"))
+
+@app.post("/tasks/<int:task_id>/edit")
+@login_required
+def task_edit(task_id):
+    task = owned(Task, task_id)
+    title = request.form.get("title", "").strip()
+    try:
+        new_day = date.fromisoformat(request.form.get("day", ""))
+    except ValueError:
+        new_day = task.day
+    if title:
+        task.title = title[:180]
+        task.day = new_day
+        priority = request.form.get("priority", "normal")
+        task.priority = priority if priority in {"low", "normal", "high"} else "normal"
+        db.session.commit()
+        flash("Task updated.", "success")
+    else:
+        flash("Add a task title before saving.", "error")
+    return redirect(url_for("calendar", year=new_day.year, month=new_day.month, day=new_day.isoformat()))
 
 @app.route("/study", methods=["GET", "POST"])
 @login_required
@@ -470,8 +504,30 @@ def study_delete(session_id):
     flash("Focus session removed from your history.", "success")
     return redirect(url_for("study"))
 
+@app.post("/study/<int:session_id>/edit")
+@login_required
+def study_edit(session_id):
+    session = owned(StudySession, session_id)
+    if session.status != "finished":
+        abort(400)
+    subject = request.form.get("subject", "").strip()
+    try:
+        new_day = date.fromisoformat(request.form.get("day", ""))
+        minutes = max(0, int(request.form.get("minutes", session.seconds // 60)))
+    except (ValueError, TypeError):
+        new_day, minutes = session.started_at.date(), session.seconds // 60
+    if subject:
+        session.subject = subject[:100]
+        session.started_at = datetime.combine(new_day, session.started_at.time())
+        session.seconds = minutes * 60
+        db.session.commit()
+        flash("Focus session updated.", "success")
+    else:
+        flash("Add a session name before saving.", "error")
+    return redirect(url_for("calendar", year=new_day.year, month=new_day.month, day=new_day.isoformat()))
 
-@app.route("/calendar")
+
+@app.route("/calendar", methods=["GET", "POST"])
 @login_required
 def calendar():
     today = date.today()
@@ -485,19 +541,48 @@ def calendar():
     prev_month = date(year - (month == 1), 12 if month == 1 else month - 1, 1)
     start = first - timedelta(days=(first.weekday() + 1) % 7)
     cells = [start + timedelta(days=i) for i in range(42)]
+    try:
+        selected = date.fromisoformat(request.args.get("day", today.isoformat()))
+    except ValueError:
+        selected = today
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        if title:
+            priority = request.form.get("priority", "normal")
+            if priority not in {"low", "normal", "high"}:
+                priority = "normal"
+            db.session.add(Task(user_id=current_user.id, title=title[:180], day=selected, priority=priority))
+            db.session.commit()
+            flash("Task added to your day.", "success")
+        return redirect(url_for("calendar", year=selected.year, month=selected.month, day=selected.isoformat()))
     end = next_month - timedelta(days=1)
     tasks_by_day = {}
     for t in Task.query.filter(Task.user_id == current_user.id, Task.day >= start, Task.day <= end).all():
         tasks_by_day.setdefault(t.day, []).append(t)
     logs = HabitLog.query.filter(HabitLog.user_id == current_user.id, HabitLog.day >= start,
-                                 HabitLog.day <= end, HabitLog.status == "done").all()
-    done_days = {l.day for l in logs}
-    study_sessions = StudySession.query.filter(StudySession.user_id == current_user.id).all()
+                                 HabitLog.day <= end).all()
+    habits_by_day = {}
+    for log in logs:
+        habits_by_day.setdefault(log.day, []).append(log)
+    done_days = {l.day for l in logs if l.status == "done"}
+    study_sessions = StudySession.query.filter(StudySession.user_id == current_user.id,
+                                               StudySession.started_at >= datetime.combine(start, datetime.min.time()),
+                                               StudySession.started_at < datetime.combine(end + timedelta(days=1), datetime.min.time())).all()
+    sessions_by_day = {}
     study_by_day = {}
     for s in study_sessions:
-        study_by_day[s.started_at.date()] = study_by_day.get(s.started_at.date(), 0) + s.seconds
+        session_day = s.started_at.date()
+        sessions_by_day.setdefault(session_day, []).append(s)
+        study_by_day[session_day] = study_by_day.get(session_day, 0) + study_session_seconds(s)
+    selected_tasks = Task.query.filter_by(user_id=current_user.id, day=selected).order_by(Task.done, Task.id.desc()).all()
+    selected_sessions = sessions_by_day.get(selected, [])
+    habit_logs = HabitLog.query.filter_by(user_id=current_user.id, day=selected).order_by(HabitLog.id).all()
+    habit_names = {h.id: h.title for h in Habit.query.filter_by(user_id=current_user.id).all()}
     return render_template("calendar.html", year=year, month=month, first=first, cells=cells,
                            tasks_by_day=tasks_by_day, done_days=done_days, study_by_day=study_by_day,
+                           sessions_by_day=sessions_by_day, selected=selected, selected_tasks=selected_tasks,
+                           selected_sessions=selected_sessions, habit_logs=habit_logs, habit_names=habit_names,
+                           habits_by_day=habits_by_day,
                            prev_month=prev_month, next_month=next_month)
 
 @app.route("/reflections", methods=["GET", "POST"])

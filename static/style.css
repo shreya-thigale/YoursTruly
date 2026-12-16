@@ -610,6 +610,67 @@ html[data-theme="dark"] .calendar-day{background:#151515;border-color:#292929}
 html[data-theme="dark"] .calendar-day:hover{background:#222}
 html[data-theme="dark"] .calendar-day.today{background:#292929;outline-color:#aaa}
 html[data-theme="dark"] .dot-task,html[data-theme="dark"] .dot-done{background:#c8c8c8}
+
+/* Calendar day planner: keep the month glanceable and make selected-day details editable in place. */
+.calendar-day.selected{box-shadow:inset 0 0 0 2px var(--pink);z-index:1;border-radius:2px}
+.calendar-day[aria-current="date"] .day-number{color:var(--pink);font-weight:700}
+.day-dots b{font-size:9px;color:var(--muted);font-weight:600}
+.calendar-day-detail{margin-top:22px;scroll-margin-top:20px}
+.day-detail-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 2px 14px}
+.day-detail-heading h2{font:30px Fraunces,serif;margin:5px 0}
+.day-detail-heading p{margin:0;font-size:12px}
+.calendar-detail-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px;align-items:start}
+.calendar-detail-grid .panel{min-width:0}
+.detail-section-heading{display:flex;justify-content:space-between;align-items:center}
+.detail-section-heading h3,.calendar-side-detail h3{font:21px Fraunces,serif;margin:5px 0 12px}
+.day-task-list,.day-session-list{margin:12px 0}
+.calendar-task{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.calendar-task-main{min-width:0;flex:1}.calendar-task-main b{font-size:13px;overflow-wrap:anywhere}.calendar-task-main small,.day-session small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.calendar-task.is-done .calendar-task-main b{text-decoration:line-through;color:var(--muted)}
+.task-edit{position:relative}.task-edit summary{cursor:pointer;color:var(--blue);font-size:11px;font-weight:700;list-style:none}.task-edit summary::-webkit-details-marker{display:none}
+.task-edit[open]{position:absolute;z-index:3;right:36px;margin-top:8px;width:min(270px,75vw);padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.task-edit .stack-form{gap:9px}.task-edit .stack-form label{font-size:10px}
+.calendar-add-task{display:grid;grid-template-columns:minmax(0,1fr) 115px auto;gap:8px;margin-top:15px}
+.calendar-add-task .field{min-width:0;padding:10px;font-size:11px}
+.calendar-side-detail{display:grid;gap:16px}
+.day-session{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.day-session>div{flex:1;min-width:0}.day-session b{display:block;font-size:12px;overflow-wrap:anywhere}.day-session>strong{font-size:10px;color:var(--blue);white-space:nowrap}
+.session-mark{color:var(--pink);font-size:16px}.calendar-side-detail .under-link{display:inline-block;margin-top:8px}
+html[data-theme="dark"] .calendar-day.selected{box-shadow:inset 0 0 0 2px #c8c8c8}
+html[data-theme="dark"] .task-edit[open]{background:#151515;border-color:#444}
+@media(max-width:760px){.calendar-detail-grid{grid-template-columns:1fr}.calendar-side-detail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.day-detail-heading{align-items:flex-start;flex-direction:column}.calendar-side-detail{grid-template-columns:1fr}.calendar-add-task{grid-template-columns:1fr 100px}.calendar-add-task .button{grid-column:1/-1}.calendar-task{gap:8px}.calendar-shell{overflow-x:auto}.calendar-grid{min-width:520px}}
+
+/* Readable planner content inside each calendar square. */
+.calendar-grid{align-items:stretch}
+.calendar-day{min-width:0;min-height:154px;padding:8px;gap:5px;overflow:visible}
+.calendar-day.selected{min-height:205px;background:#fff8f5;box-shadow:inset 0 0 0 2px var(--pink);z-index:2}
+.calendar-day .day-number{display:flex;align-items:center;gap:5px;width:max-content;color:var(--ink);font:17px Fraunces,serif;text-decoration:none}
+.calendar-day.selected .day-number{color:var(--pink)}
+.today-label{font:700 7px Inter,Arial,sans-serif;letter-spacing:.7px;color:var(--pink)}
+.cell-entry-list{display:grid;gap:3px}
+.cell-entry{display:flex;align-items:flex-start;gap:4px;min-width:0;padding:4px 5px;border-radius:5px;background:#fff4eb;font-size:9px;line-height:1.25}
+.entry-symbol{flex:none;color:var(--pink);font-size:10px}
+.entry-text{min-width:0;flex:1;overflow-wrap:anywhere}
+.entry-meta{flex:none;color:var(--muted);font-size:8px;white-space:nowrap}
+.task-entry.is-done .entry-text{text-decoration:line-through;color:var(--muted)}
+.focus-entry{background:#f1eef8}.habit-entry{background:#edf4ed}
+.cell-edit{position:relative;flex:none}
+.cell-edit summary{list-style:none;cursor:pointer;color:var(--blue);font-size:8px;font-weight:700}
+.cell-edit summary::-webkit-details-marker{display:none}
+.cell-edit[open]{position:absolute;z-index:8;right:3px;top:25px;width:min(240px,75vw);padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.cell-edit .stack-form{gap:7px}.cell-edit .stack-form label{font-size:9px}.cell-edit .field{padding:8px;font-size:11px}
+.cell-icon-button{border:0;background:transparent;color:var(--green);padding:0 2px;cursor:pointer;font-size:12px;line-height:1}
+.cell-icon-button.delete-entry{color:var(--muted)}.cell-icon-button:hover{color:var(--pink)}
+.cell-more,.cell-empty{font-size:9px;color:var(--blue);text-decoration:none}.cell-empty{margin-top:auto;padding-top:5px;color:var(--muted)}
+.cell-add-task{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:4px;margin-top:auto;padding-top:5px}
+.cell-add-task .field{min-width:0;padding:6px;font-size:9px}.cell-add-task .button{grid-column:1/-1;padding:6px;font-size:9px}
+.cell-footer{display:flex;justify-content:space-between;gap:5px;margin-top:2px}.cell-footer a{font-size:8px;color:var(--blue);text-decoration:none}
+html[data-theme="dark"] .calendar-day.selected{background:#222;box-shadow:inset 0 0 0 2px #ccc}
+html[data-theme="dark"] .calendar-day .day-number,html[data-theme="dark"] .calendar-day.selected .day-number{color:#eee}
+html[data-theme="dark"] .cell-entry{background:#252222}html[data-theme="dark"] .focus-entry{background:#24222a}html[data-theme="dark"] .habit-entry{background:#202420}
+@media(max-width:760px){.calendar-day{min-height:135px;padding:6px}.entry-meta{font-size:7px}}
+@media(max-width:520px){.calendar-grid{min-width:720px}.calendar-day{min-height:130px}}
 html[data-theme="dark"] .month-arrow{color:#ddd;border-color:#484848}
 html[data-theme="dark"] .journal-field{background:repeating-linear-gradient(#151515,#151515 31px,#292929 32px);color:#f1f1f1}
 html[data-theme="dark"] .stats-grid .stat-card span{color:#ccc}
