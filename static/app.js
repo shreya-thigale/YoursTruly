@@ -43,7 +43,14 @@
   radios.forEach(radio => radio.addEventListener("change", updateMode));
   updateMode();
 
-  document.querySelectorAll("[data-history-seconds]").forEach(node => {\n    const seconds = Math.max(0, Number(node.dataset.historySeconds || 0));\n    const hours = Math.floor(seconds / 3600);\n    const minutes = Math.floor((seconds % 3600) / 60);\n    node.textContent = hours ? `${hours}h ${minutes}m` : `${minutes}m ${seconds % 60}s`;\n  });\n\n  const form = document.querySelector("#focus-start-form");
+  document.querySelectorAll("[data-history-seconds]").forEach(node => {
+    const seconds = Math.max(0, Number(node.dataset.historySeconds || 0));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    node.textContent = hours ? `${hours}h ${minutes}m` : `${minutes}m ${seconds % 60}s`;
+  });
+
+  const form = document.querySelector("#focus-start-form");
   form?.addEventListener("submit", event => {
     const mode = document.querySelector('input[name="mode"]:checked')?.value;
     if (mode === "countdown") {
