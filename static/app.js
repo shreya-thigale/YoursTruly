@@ -64,3 +64,10 @@
     }
   });
 })();
+
+
+document.querySelectorAll("[data-delete-session]").forEach(form => {
+  form.addEventListener("submit", event => {
+    if (!window.confirm("Delete this focus session from your history?")) event.preventDefault();
+  });
+});
