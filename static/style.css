@@ -853,3 +853,19 @@ html[data-theme="dark"] .task-list-items .task-manage:hover{background:#2a2430;b
 html[data-theme="dark"] .task-list-items .task-manage.is-done{background:#202720;border-color:#38453a}
 html[data-theme="dark"] .task-list-items .subtle-button:hover{background:#3a2832;color:#f09ab6}
 @media(max-width:520px){.task-list-panel{padding:19px}.task-list-heading h2{font-size:22px}.task-list-items .task-manage{gap:10px;padding:11px 9px}}
+
+/* Keep the dated task list and add form in one clear vertical flow. */
+.task-date-highlight{display:inline-block;padding:2px 11px 5px;border:1px solid color-mix(in srgb,var(--pink) 30%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--pink2) 48%,white);color:var(--pink);font-size:.78em;letter-spacing:-.3px;white-space:nowrap;vertical-align:4px}
+.task-page-layout{display:grid;gap:16px;width:min(100%,900px);margin:0 auto}
+.task-add-panel{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);align-items:center;gap:22px;padding:20px 24px;background:linear-gradient(120deg,color-mix(in srgb,var(--paper2) 75%,white),color-mix(in srgb,var(--pink2) 18%,white));border-color:color-mix(in srgb,var(--pink) 22%,var(--line))}
+.task-add-heading .eyebrow{display:block}
+.task-add-heading h2{margin:6px 0 0;font-size:22px}
+.task-add-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center}
+.task-add-form .field{min-width:0;background:color-mix(in srgb,white 82%,var(--paper))}
+.task-add-form .button{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+html[data-theme="dark"] .task-date-highlight{background:#382b35;border-color:#59424f;color:#f09ab6}
+html[data-theme="dark"] .task-add-panel{background:linear-gradient(120deg,#25212a,#2c232d);border-color:#493d52}
+html[data-theme="dark"] .task-add-form .field{background:#1c1a20}
+@media(max-width:700px){.task-add-panel{grid-template-columns:1fr;gap:14px}}
+@media(max-width:520px){.task-date-highlight{font-size:.7em;padding:2px 8px 4px;vertical-align:3px}.task-add-panel{padding:18px}.task-add-form{grid-template-columns:1fr}.task-add-form .button{width:100%}}

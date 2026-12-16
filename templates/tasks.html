@@ -3,13 +3,12 @@
 {% block content %}
 <div class="page-heading">
   <div>
-    <div class="eyebrow">ONE THING AT A TIME</div>
-    <h1>Today's little list ✿</h1>
-    <p class="muted">{{ day.strftime('%A, %B %-d, %Y') }}</p>
+    <div class="eyebrow">YOUR DAILY PLAN</div>
+    <h1>To-do list for <span class="task-date-highlight">{{ day.strftime('%B %-d, %A') }}</span></h1>
   </div>
   <a class="text-link" href="{{ url_for('calendar') }}">Open calendar ↗</a>
 </div>
-<div class="two-col">
+<div class="task-page-layout">
   <section class="panel task-list-panel">
     <div class="task-list-heading">
       <div>
@@ -34,14 +33,16 @@
     {% endfor %}
     </div>
   </section>
-  <section class="panel form-panel">
-    <span class="eyebrow">ADD TO YOUR DAY</span>
-    <h2>A task, however small.</h2>
-    <form method="post" class="stack-form">
-      <label>Task<input class="field" name="title" required placeholder="e.g. Solve two array problems"></label>
-      <button class="button full">＋ Add task</button>
+  <section class="panel task-add-panel">
+    <div class="task-add-heading">
+      <span class="eyebrow">ADD TO THIS DAY</span>
+      <h2>A task, however small.</h2>
+    </div>
+    <form method="post" class="task-add-form">
+      <label class="sr-only" for="new-task-title">Task</label>
+      <input id="new-task-title" class="field" name="title" required placeholder="What would you like to do?">
+      <button class="button">＋ Add task</button>
     </form>
-    <p class="tiny muted">Selected date: {{ day.isoformat() }}. You can open another date from the calendar.</p>
   </section>
 </div>
 {% endblock %}
