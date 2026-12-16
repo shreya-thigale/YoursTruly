@@ -14,11 +14,18 @@
     const base = Number(timer.dataset.seconds || 0);
     const duration = Number(timer.dataset.duration || 0);
     const started = Number(timer.dataset.started || 0) * 1000;
+    const progress = document.querySelector("[data-session-progress]");
+    const progressFill = document.querySelector("[data-progress-fill]");
 
     const render = () => {
       const elapsed = base + (state === "running" ? Math.max(0, Math.floor((Date.now() - started) / 1000)) : 0);
       const shown = mode === "countdown" ? Math.max(0, duration - elapsed) : elapsed;
       timer.textContent = formatTime(shown);
+      if (progress && progressFill && mode === "countdown" && duration > 0) {
+        const percent = Math.min(100, Math.max(0, (elapsed / duration) * 100));
+        progressFill.style.width = `${percent}%`;
+        progress.setAttribute("aria-valuenow", String(Math.round(percent)));
+      }
       if (mode === "countdown" && shown === 0 && state === "running") {
         const finishForm = document.querySelector("[data-finish-form]");
         if (finishForm && !finishForm.dataset.submitted) {
@@ -35,12 +42,23 @@
   const radios = document.querySelectorAll('input[name="mode"]');
   const fields = document.querySelector("[data-countdown-fields]");
   const idle = document.querySelector("[data-idle-clock]");
+  const idleProgress = document.querySelector("[data-idle-progress]");
+  const idleProgressFill = document.querySelector("[data-idle-progress-fill]");
+  const hoursInput = document.querySelector('input[name="duration_hours"]');
+  const minutesInput = document.querySelector('input[name="duration_minutes"]');
   const updateMode = () => {
     const mode = document.querySelector('input[name="mode"]:checked')?.value || "stopwatch";
     if (fields) fields.hidden = mode !== "countdown";
-    if (idle) idle.textContent = mode === "countdown" ? "00:25:00" : "00:00:00";
+    if (idle) {
+      const hours = Math.max(0, Number(hoursInput?.value || 0));
+      const minutes = Math.max(0, Number(minutesInput?.value || 0));
+      idle.textContent = mode === "countdown" ? formatTime(hours * 3600 + minutes * 60) : "00:00:00";
+    }
+    if (idleProgress) idleProgress.hidden = mode !== "countdown";
+    if (idleProgressFill) idleProgressFill.style.width = "0%";
   };
   radios.forEach(radio => radio.addEventListener("change", updateMode));
+  [hoursInput, minutesInput].forEach(input => input?.addEventListener("input", updateMode));
   updateMode();
 
   document.querySelectorAll("[data-history-seconds]").forEach(node => {
