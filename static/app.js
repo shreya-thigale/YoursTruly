@@ -180,6 +180,32 @@ document.querySelectorAll("[data-task-toggle]").forEach(form => {
   });
 });
 
+document.querySelectorAll("[data-task-edit-toggle]").forEach(button => {
+  button.addEventListener("click", () => {
+    const item = button.closest("[data-task-id]");
+    const editor = item?.querySelector(".task-edit-form");
+    if (!editor) return;
+    const opening = editor.hidden;
+    editor.hidden = !opening;
+    button.setAttribute("aria-expanded", String(opening));
+    button.textContent = opening ? "Close" : "Edit";
+    if (opening) editor.querySelector('input[name="title"]')?.focus();
+  });
+});
+
+document.querySelectorAll("[data-task-edit-cancel]").forEach(button => {
+  button.addEventListener("click", () => {
+    const item = button.closest("[data-task-id]");
+    const editor = item?.querySelector(".task-edit-form");
+    const toggle = item?.querySelector("[data-task-edit-toggle]");
+    if (!editor || !toggle) return;
+    editor.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.textContent = "Edit";
+    toggle.focus();
+  });
+});
+
 document.querySelectorAll("[data-task-list][data-reorder-url]").forEach(list => {
   let draggedRow = null;
   let previousOrder = [];

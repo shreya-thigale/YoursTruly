@@ -838,7 +838,7 @@ html[data-theme="dark"] .sticker span{color:#e0e0e0!important}
 .task-list-items .task-manage:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--pink) 38%,var(--line));background:color-mix(in srgb,white 82%,var(--pink2));box-shadow:0 5px 14px color-mix(in srgb,var(--ink) 6%,transparent)}
 .task-list-items .task-main{min-width:0;padding:1px 0}
 .task-list-items .task-title{display:block;overflow-wrap:anywhere;font-size:13px;line-height:1.45;font-weight:600}
-.task-list-items .task-manage.is-done{background:color-mix(in srgb,var(--green) 8%,var(--paper));border-color:color-mix(in srgb,var(--green) 24%,var(--line))}
+.task-list-items .task-manage.is-done{background:color-mix(in srgb,var(--purple) 8%,var(--paper));border-color:color-mix(in srgb,var(--purple) 24%,var(--line))}
 .task-list-items .task-manage.is-done .task-title{color:var(--muted)}
 .task-list-items .subtle-button{width:30px;height:30px;border-radius:8px;font-size:18px;opacity:.55;transition:background .15s ease,color .15s ease,opacity .15s ease}
 .task-list-items .task-manage:hover .subtle-button{opacity:1}
@@ -850,7 +850,7 @@ html[data-theme="dark"] .task-count-pill{background:#332a39;border-color:#514357
 html[data-theme="dark"] .task-list-heading{border-color:#403644}
 html[data-theme="dark"] .task-list-items .task-manage{background:#211e26;border-color:#39323d}
 html[data-theme="dark"] .task-list-items .task-manage:hover{background:#2a2430;border-color:#66516a}
-html[data-theme="dark"] .task-list-items .task-manage.is-done{background:#202720;border-color:#38453a}
+html[data-theme="dark"] .task-list-items .task-manage.is-done{background:#24212b;border-color:#423b4c}
 html[data-theme="dark"] .task-list-items .subtle-button:hover{background:#3a2832;color:#f09ab6}
 @media(max-width:520px){.task-list-panel{padding:19px}.task-list-heading h2{font-size:22px}.task-list-items .task-manage{gap:10px;padding:11px 9px}}
 
@@ -869,3 +869,31 @@ html[data-theme="dark"] .task-add-panel{background:linear-gradient(120deg,#25212
 html[data-theme="dark"] .task-add-form .field{background:#1c1a20}
 @media(max-width:700px){.task-add-panel{grid-template-columns:1fr;gap:14px}}
 @media(max-width:520px){.task-date-highlight{font-size:.7em;padding:2px 8px 4px;vertical-align:3px}.task-add-panel{padding:18px}.task-add-form{grid-template-columns:1fr}.task-add-form .button{width:100%}}
+
+/* Full task list: clear reorder, edit, and completion controls. */
+.task-list-items [data-task-id]{transition:transform .14s ease,opacity .14s ease}
+.task-list-item{min-width:0}
+.task-list-items .task-manage{display:flex;align-items:center;justify-content:flex-start;gap:11px}
+.task-list-items .task-main{flex:1}
+.task-list-items .task-manage.is-done{background:color-mix(in srgb,var(--purple) 8%,var(--paper));border-color:color-mix(in srgb,var(--purple) 24%,var(--line))}
+.task-list-items .task-manage.is-done .task-title{color:var(--muted)}
+.task-list-items .task-drag-handle{width:22px;height:28px;color:color-mix(in srgb,var(--ink) 38%,var(--paper));border-radius:6px}
+.task-list-items .task-drag-handle:hover{background:color-mix(in srgb,var(--purple) 12%,transparent);color:var(--purple)}
+.task-list-items .task-edit-toggle{border:1px solid color-mix(in srgb,var(--purple) 24%,var(--line));border-radius:7px;padding:6px 10px;background:color-mix(in srgb,var(--purple) 7%,white);color:var(--blue);font:600 10px 'DM Sans',sans-serif;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.task-list-items .task-edit-toggle:hover,.task-list-items .task-edit-toggle[aria-expanded="true"]{background:color-mix(in srgb,var(--purple) 16%,white);border-color:var(--purple);color:var(--ink)}
+.task-edit-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr) auto;gap:11px;align-items:end;margin:0 12px 8px 45px;padding:14px;background:color-mix(in srgb,var(--purple) 6%,var(--paper));border:1px solid color-mix(in srgb,var(--purple) 20%,var(--line));border-radius:0 0 11px 11px;box-shadow:0 5px 16px color-mix(in srgb,var(--ink) 5%,transparent)}
+.task-edit-form[hidden]{display:none!important}
+.task-edit-form label{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:700}
+.task-edit-form .field{min-width:0;padding:9px 10px;font-size:11px}
+.task-edit-actions{display:flex;align-items:center;gap:9px}
+.task-edit-cancel{border:0;background:transparent;color:var(--muted);font:600 11px 'DM Sans',sans-serif;cursor:pointer;padding:8px}
+.task-edit-cancel:hover{color:var(--ink)}
+.task-list-items .task-manage.is-dragging{opacity:.45;background:color-mix(in srgb,var(--purple) 12%,var(--paper))}
+html[data-theme="dark"] .task-list-items .task-manage.is-done{background:#24212b;border-color:#423b4c}
+html[data-theme="dark"] .task-list-items .task-edit-toggle{background:#292431;border-color:#484052;color:#d9c9ef}
+html[data-theme="dark"] .task-list-items .task-edit-toggle:hover,html[data-theme="dark"] .task-list-items .task-edit-toggle[aria-expanded="true"]{background:#383044;border-color:#74618c;color:#f1e9fa}
+html[data-theme="dark"] .task-edit-form{background:#211e27;border-color:#43394b;box-shadow:none}
+html[data-theme="dark"] .task-list-items .task-drag-handle{color:#a398ac}
+@media(max-width:650px){.task-edit-form{grid-template-columns:1fr 1fr;margin-left:12px}.task-edit-actions{grid-column:1/-1;justify-content:flex-end}}
+@media(max-width:450px){.task-list-items .task-manage{gap:8px;padding:11px 8px}.task-list-items .task-edit-toggle{padding:6px 8px}.task-edit-form{grid-template-columns:1fr}.task-edit-actions{grid-column:auto}}
+.task-list-items .task-list-item.is-dragging .task-manage{opacity:.45;background:color-mix(in srgb,var(--purple) 12%,var(--paper))}

@@ -17,17 +17,31 @@
       </div>
       <span class="task-count-pill">{{ tasks|length }} {{ 'task' if tasks|length == 1 else 'tasks' }}</span>
     </div>
-    <div class="task-list-items">
+    <div class="task-list-items" data-task-list data-reorder-url="{{ url_for('task_reorder', day=day.isoformat()) }}">
+    {% if tasks %}<p class="reorder-hint">Drag the grip to arrange your task order</p>{% endif %}
     {% for task in tasks %}
+    <article class="task-list-item" data-task-id="{{ task.id }}">
     <div class="task-manage {{ 'is-done' if task.done else '' }}">
+      <button class="task-drag-handle" type="button" draggable="true" aria-label="Drag to reorder {{ task.title }}" title="Drag to reorder">⠿</button>
       <form method="post" action="{{ url_for('task_toggle', task_id=task.id) }}" data-task-toggle>
         <button class="check-circle {{ 'is-checked' if task.done else '' }}" aria-label="{{ 'Reopen' if task.done else 'Complete' }} {{ task.title }}" aria-pressed="{{ 'true' if task.done else 'false' }}">{{ '✓' if task.done else '' }}</button>
       </form>
       <div class="task-main">
         <b class="task-title {{ 'strike' if task.done else '' }}">{{ task.title }}</b>
       </div>
+      <button class="task-edit-toggle" type="button" data-task-edit-toggle aria-expanded="false" aria-controls="task-edit-{{ task.id }}">Edit</button>
       <form method="post" action="{{ url_for('task_delete', task_id=task.id) }}"><button class="subtle-button" aria-label="Delete {{ task.title }}">×</button></form>
     </div>
+    <form id="task-edit-{{ task.id }}" class="task-edit-form" method="post" action="{{ url_for('task_edit', task_id=task.id) }}" hidden>
+      <input type="hidden" name="source" value="tasks">
+      <label>Task<input class="field" name="title" maxlength="180" required value="{{ task.title }}"></label>
+      <label>Date<input class="field" type="date" name="day" required value="{{ task.day.isoformat() }}"></label>
+      <div class="task-edit-actions">
+        <button class="button small">Save changes</button>
+        <button class="task-edit-cancel" type="button" data-task-edit-cancel>Cancel</button>
+      </div>
+    </form>
+    </article>
     {% else %}
     <div class="empty-note">A clear page. Add one thing you want to do.</div>
     {% endfor %}
