@@ -1,4 +1,23 @@
 (() => {
+  const themeButton = document.querySelector("[data-theme-toggle]");
+  const themeIcon = document.querySelector("[data-theme-icon]");
+  const applyTheme = theme => {
+    const selected = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = selected;
+    try { localStorage.setItem("yourstruly-theme", selected); } catch (error) {}
+    if (themeButton) {
+      const next = selected === "dark" ? "light" : "dark";
+      themeButton.setAttribute("aria-label", `Switch to ${next} mode`);
+      themeButton.setAttribute("title", `Switch to ${next} mode`);
+      themeButton.setAttribute("aria-pressed", String(selected === "dark"));
+      if (themeIcon) themeIcon.textContent = selected === "dark" ? "☀" : "☾";
+    }
+  };
+  applyTheme(document.documentElement.dataset.theme);
+  themeButton?.addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+
   const formatTime = total => {
     const n = Math.max(0, Math.floor(total));
     const h = Math.floor(n / 3600);

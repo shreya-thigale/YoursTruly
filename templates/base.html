@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}YoursTruly{% endblock %} · YoursTruly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <script>try{const savedTheme=localStorage.getItem("yourstruly-theme");if(savedTheme==="dark"||savedTheme==="light")document.documentElement.dataset.theme=savedTheme}catch(e){}</script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='botanical.css') }}">
@@ -14,16 +15,15 @@
   <a class="brand" href="{{ url_for('index') }}" aria-label="YoursTruly home"><span class="brand-mark" aria-hidden="true">✿</span><span class="brand-wordmark">YoursTruly<span class="brand-dot">.</span></span></a>
   {% if current_user.is_authenticated %}
   <nav class="topnav">
-    <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">My space</a>
-    <a class="{{ 'active' if request.endpoint == 'study' else '' }}" href="{{ url_for('study') }}">Timer</a>
-    <a class="{{ 'active' if request.endpoint == 'calendar' else '' }}" href="{{ url_for('calendar') }}">Calendar</a>
-    <a class="{{ 'active' if request.endpoint == 'tasks' else '' }}" href="{{ url_for('tasks') }}">To-do list</a>
-    <a class="{{ 'active' if request.endpoint in ['habits', 'goals'] else '' }}" href="{{ url_for('habits') }}">Habit tracker</a>
-    <span class="nav-user">{{ current_user.name.split()[0] }}</span>
-    <a href="{{ url_for('logout') }}" class="signout">Sign out <span aria-hidden="true">↗</span></a>
+    <a data-icon="⌂" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">My space</a>
+    <a data-icon="◷" class="{{ 'active' if request.endpoint == 'study' else '' }}" href="{{ url_for('study') }}">Timer</a>
+    <a data-icon="▦" class="{{ 'active' if request.endpoint == 'calendar' else '' }}" href="{{ url_for('calendar') }}">Calendar</a>
+    <a data-icon="☷" class="{{ 'active' if request.endpoint == 'tasks' else '' }}" href="{{ url_for('tasks') }}">To-do list</a>
+    <a data-icon="✿" class="{{ 'active' if request.endpoint in ['habits', 'goals'] else '' }}" href="{{ url_for('habits') }}">Habits</a>
   </nav>
+  <div class="topbar-actions"><span class="nav-user">{{ current_user.name.split()[0] }}</span><a href="{{ url_for('logout') }}" class="signout">Sign out</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><span data-theme-icon aria-hidden="true">☾</span></button></div>
   {% else %}
-  <nav class="topnav"><a href="{{ url_for('login') }}">Sign in</a><a class="button small" href="{{ url_for('register') }}">Create account ↗</a></nav>
+  <nav class="topnav guest-nav"><a href="{{ url_for('login') }}">Sign in</a><a class="button small" href="{{ url_for('register') }}">Create account ↗</a></nav><div class="topbar-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><span data-theme-icon aria-hidden="true">☾</span></button></div>
   {% endif %}
 </header>
 <main class="page-wrap">
