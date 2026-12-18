@@ -142,8 +142,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 html[data-theme="dark"] {
  color-scheme:dark;
  --ink:#f0efe8; --muted:#a6aaa1; --paper:#111411; --paper2:#191e19; --card:#171c18;
- --line:#303831; --pink:#d18a6c; --pink2:#38271f; --purple:#91a28e; --blue:#9bb5a1;
- --orange:#d18a6c; --green:#9bb5a1; --moss:#83967e; --midnight:#9bb5a1;
+ --line:#303831; --pink:#d9d9d2; --pink2:#292d29; --purple:#c7c9c2; --blue:#d2d4cd;
+ --orange:#e5e5df; --green:#c7c9c2; --moss:#aeb2a8; --midnight:#d2d4cd;
  --shadow:0 18px 48px #0005; --shadow-strong:0 28px 90px #000b;
 }
 html[data-theme="dark"] body { background:#111411; color:var(--ink); }
@@ -171,11 +171,11 @@ html[data-theme="dark"] .entry-check.is-checked,html[data-theme="dark"] .habit-d
 html[data-theme="dark"] .progress-track,html[data-theme="dark"] .task-progress-track,
 html[data-theme="dark"] .focus-progress { background:#303831; }
 html[data-theme="dark"] .progress-track i,html[data-theme="dark"] .task-progress-track i { background:#9bb5a1; }
-html[data-theme="dark"] .history-mark { background:#38271f; color:#e1a184; }
+html[data-theme="dark"] .history-mark { background:#292d29; color:#e5e5df; }
 html[data-theme="dark"] .focus-clock { color:#f0efe8!important; }
 html[data-theme="dark"] .focus-pause { background:#262e28; color:var(--ink); border-color:var(--line); }
 html[data-theme="dark"] .focus-resume { background:#9bb5a1; color:#111411; }
-html[data-theme="dark"] .focus-finish { background:#b96e50; color:#fff; }
+html[data-theme="dark"] .focus-finish { background:#e5e5df; color:#111411; }
 html[data-theme="dark"] .habit-day { background:#222922; color:var(--ink); border-color:var(--line); }
 html[data-theme="dark"] .habit-day.is-today { outline-color:var(--orange); }
 html[data-theme="dark"] .task-edit-form,html[data-theme="dark"] .habit-edit-form { background:#202720; border-color:var(--line); }
