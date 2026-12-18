@@ -2,15 +2,15 @@
 {% block content %}
 <section class="hero">
   <div class="hero-copy">
-    <div class="eyebrow"><span>✿</span> PLAN YOUR DAY · BUILD GOOD HABITS</div>
-    <h1>A little space<br>to plan <em>your day.</em></h1>
-    <p class="lead">Keep your tasks, habits, calendar, and focus time together in one calm place. Take it one day and one small step at a time.</p>
-    <div class="hero-actions"><a class="button" href="{{ url_for('register') }}">Create your free space <span>↗</span></a><a class="text-link" href="{{ url_for('login') }}">Already have an account?</a></div>
-    <div class="hero-note"><span>✿</span> A simple planner for real life.</div>
+    <div class="eyebrow"><span>✦</span> THE 2027 EDITION · MAKE ROOM FOR WHAT MATTERS</div>
+    <h1>Make 2027<br>feel more <em>yours.</em></h1>
+    <p class="lead">Give your plans, habits, and focus time one thoughtful home. Start with one small step, then make the year your own.</p>
+    <div class="hero-actions"><a class="button" href="{{ url_for('register') }}">Start your 2027 space <span>↗</span></a><a class="text-link" href="{{ url_for('login') }}">Already have an account?</a></div>
+    <div class="hero-note"><span>✿</span> A fresh page. A year full of possibility.</div>
   </div>
   <div class="hero-art">
-    <div class="art-card"><div class="art-top">A LITTLE PLAN FOR TODAY</div><div class="big-year">{{ current_year }}</div><div class="mini-grid">{% for i in range(56) %}<i class="sq sq-{{ (i*7)%5 }}"></i>{% endfor %}</div><div class="art-bottom">Tasks · habits · focus time</div></div>
-    <div class="planner-note"><span aria-hidden="true">✿</span><span>One day at a time</span></div>
+    <div class="art-card"><div class="art-top">YOUR NEXT CHAPTER STARTS HERE</div><div class="big-year">2027</div><div class="mini-grid">{% for i in range(56) %}<i class="sq sq-{{ (i*7)%5 }}"></i>{% endfor %}</div><div class="art-bottom">365 days · fresh starts · room to grow</div></div>
+    <div class="planner-note"><span aria-hidden="true">✿</span><span>Here’s to your 2027</span></div>
   </div>
 </section>
 <section class="feature-strip">
