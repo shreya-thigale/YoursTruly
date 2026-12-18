@@ -510,11 +510,12 @@ def study():
                 try:
                     hours = int(request.form.get("duration_hours", 0))
                     minutes = int(request.form.get("duration_minutes", 25))
-                    duration_seconds = hours * 3600 + minutes * 60
-                    if hours < 0 or minutes < 0 or duration_seconds < 60 or duration_seconds > 86400:
+                    seconds = int(request.form.get("duration_secs", 0))
+                    duration_seconds = hours * 3600 + minutes * 60 + seconds
+                    if hours < 0 or hours > 23 or minutes < 0 or minutes > 59 or seconds < 0 or seconds > 59 or duration_seconds < 1 or duration_seconds > 86400:
                         raise ValueError
                 except (TypeError, ValueError):
-                    flash("Choose a countdown between 1 minute and 24 hours.", "error")
+                    flash("Choose a countdown between 1 second and 24 hours.", "error")
                     return redirect(url_for("study"))
             db.session.add(StudySession(user_id=current_user.id, subject=subject, mode=mode, duration_seconds=duration_seconds))
             db.session.commit()

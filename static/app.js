@@ -75,19 +75,21 @@
   const idleProgressFill = document.querySelector("[data-idle-progress-fill]");
   const hoursInput = document.querySelector('input[name="duration_hours"]');
   const minutesInput = document.querySelector('input[name="duration_minutes"]');
+  const secondsInput = document.querySelector('input[name="duration_secs"]');
   const updateMode = () => {
     const mode = document.querySelector('input[name="mode"]:checked')?.value || "stopwatch";
     if (fields) fields.hidden = mode !== "countdown";
     if (idle) {
       const hours = Math.max(0, Number(hoursInput?.value || 0));
       const minutes = Math.max(0, Number(minutesInput?.value || 0));
-      idle.textContent = mode === "countdown" ? formatTime(hours * 3600 + minutes * 60) : "00:00:00";
+      const seconds = Math.max(0, Number(secondsInput?.value || 0));
+      idle.textContent = mode === "countdown" ? formatTime(hours * 3600 + minutes * 60 + seconds) : "00:00:00";
     }
     if (idleProgress) idleProgress.hidden = mode !== "countdown";
     if (idleProgressFill) idleProgressFill.style.width = "0%";
   };
   radios.forEach(radio => radio.addEventListener("change", updateMode));
-  [hoursInput, minutesInput].forEach(input => input?.addEventListener("input", updateMode));
+  [hoursInput, minutesInput, secondsInput].forEach(input => input?.addEventListener("input", updateMode));
   updateMode();
 
 
@@ -115,10 +117,11 @@
     if (mode === "countdown") {
       const hours = Number(form.elements.duration_hours.value || 0);
       const minutes = Number(form.elements.duration_minutes.value || 0);
-      const total = hours * 60 + minutes;
-      if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59 || total < 1 || total > 1440) {
+      const seconds = Number(form.elements.duration_secs.value || 0);
+      const total = hours * 3600 + minutes * 60 + seconds;
+      if (!Number.isInteger(hours) || !Number.isInteger(minutes) || !Number.isInteger(seconds) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59 || total < 1 || total > 86400) {
         event.preventDefault();
-        window.alert("Choose a countdown between 1 minute and 24 hours.");
+        window.alert("Choose a countdown between 1 second and 24 hours.");
       }
     }
   });
@@ -187,6 +190,21 @@ document.querySelectorAll("[data-task-toggle]").forEach(form => {
     const wasDone = button.classList.contains("is-checked");
     const titleNode = row.querySelector(".expanded-entry-copy b, .task-title");
     const title = titleNode?.textContent.trim() || "task";
+    const updateTaskProgress = () => {
+      const panel = document.querySelector(".task-list-panel");
+      const list = panel?.querySelector(".task-list-items");
+      const rows = list ? [...list.querySelectorAll(".task-list-item")] : [];
+      const completed = rows.filter(item => item.querySelector(".check-circle.is-checked")).length;
+      const count = panel?.querySelector(".task-progress-overview b");
+      const bar = panel?.querySelector(".task-progress-track");
+      const fill = bar?.querySelector("i");
+      if (count) count.textContent = `${completed}/${rows.length}`;
+      if (bar) {
+        bar.setAttribute("aria-valuemax", String(Math.max(rows.length, 1)));
+        bar.setAttribute("aria-valuenow", String(completed));
+      }
+      if (fill) fill.style.width = `${rows.length ? Math.round(completed / rows.length * 100) : 0}%`;
+    };
     const setDone = done => {
       button.classList.toggle("is-checked", done);
       button.setAttribute("aria-pressed", String(done));
@@ -196,6 +214,7 @@ document.querySelectorAll("[data-task-toggle]").forEach(form => {
       titleNode?.classList.toggle("strike", done);
       const status = row.querySelector(".expanded-entry-copy small");
       if (status) status.textContent = done ? "Completed" : "To do";
+      updateTaskProgress();
     };
     setDone(!wasDone);
     button.disabled = true;
